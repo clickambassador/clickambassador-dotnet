@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  lint:
+    name: Format, build, generated code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: Generated code is up to date with openapi/openapi.json
+        run: |
+          python3 scripts/generate.py
+          git diff --exit-code || { echo "::error::Generated code is stale: run python3 scripts/generate.py and commit"; exit 1; }
+      - run: dotnet restore
+      - run: dotnet format --no-restore --verify-no-changes --exclude src/ClickAmbassador/Generated tests/ClickAmbassador.Tests/Generated
+      - run: dotnet build --no-restore -c Release -warnaserror
+      - run: dotnet pack src/ClickAmbassador --no-build -c Release -o artifacts
+
+  test:
+    name: Test (${{ matrix.os }}, ${{ matrix.framework }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, framework: net8.0, live: true }
+          - { os: ubuntu-latest, framework: net10.0 }
+          - { os: windows-latest, framework: net8.0 }
+    env:
+      # The live public reads run once; the other jobs stay offline.
+      CLICKAMBASSADOR_SKIP_LIVE: ${{ matrix.live && '' || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - run: dotnet test tests/ClickAmbassador.Tests -c Release -f ${{ matrix.framework }}

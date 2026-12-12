@@ -1,0 +1,12 @@
+bin/
+obj/
+*.nupkg
+*.snupkg
+artifacts/
+.vs/
+*.user
+.env*
+.DS_Store
+__pycache__/
+*.pyc
+TestResults/

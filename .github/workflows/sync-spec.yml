@@ -1,0 +1,47 @@
+name: Sync API document
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Fetch the live OpenAPI document and regenerate
+        run: ./scripts/sync-spec.sh
+      - name: Open a pull request when something changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "::notice::The API document has not changed."
+            exit 0
+          fi
+          if CLICKAMBASSADOR_SKIP_LIVE=1 dotnet test tests/ClickAmbassador.Tests -f net8.0; then tests="pass"; else tests="FAIL: fix before merging"; fi
+          version=$(python3 -c "import json; print(json.load(open('openapi/openapi.json'))['info']['version'])")
+          git config user.name "Click Ambassador"
+          git config user.email "368156622+clickambassadorethan@users.noreply.github.com"
+          git checkout -B sync-spec
+          git add -A
+          git commit -m "Sync with API document $version"
+          git push --force origin sync-spec
+          body="The live API document changed. This regenerates the generated code and the test fixtures from it.
+
+          Tests after regenerating: $tests.
+
+          Pull requests opened by a workflow do not start CI on their own: close and reopen this one to run it. Add a CHANGELOG entry and bump the version before releasing."
+          if [ -z "$(gh pr list --head sync-spec --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head sync-spec --title "Sync with API document $version" --body "$body" || echo "::warning::The sync-spec branch is pushed, but this organization does not let workflows open pull requests (Organization settings, Actions, General, 'Allow GitHub Actions to create and approve pull requests'). Open it by hand: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...sync-spec?expand=1"
+          else
+            echo "::notice::Updated the open sync-spec pull request."
+          fi
