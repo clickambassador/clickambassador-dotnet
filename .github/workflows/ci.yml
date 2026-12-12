@@ -21,8 +21,8 @@ jobs:
     name: Format, build, generated code
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
             8.0.x
@@ -50,8 +50,8 @@ jobs:
       # The live public reads run once; the other jobs stay offline.
       CLICKAMBASSADOR_SKIP_LIVE: ${{ matrix.live && '' || '1' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
             8.0.x
