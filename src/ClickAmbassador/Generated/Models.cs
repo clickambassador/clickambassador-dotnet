@@ -43,6 +43,11 @@ public sealed record OrganizationsCreateBody
     [JsonPropertyName("brandName")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? BrandName { get; init; }
+
+    /// <summary>Make it a sandbox, for good: it funds campaigns with test money, its campaigns never reach the marketplace or real creators, and the sandbox.* operations act for test creators (join, send drafts, post clips with any number of views). Nothing in it is ever charged or paid out.</summary>
+    [JsonPropertyName("sandbox")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Sandbox { get; init; }
 }
 
 /// <summary>TokensCreateBody</summary>
@@ -341,6 +346,21 @@ public sealed record CampaignsCreateBodyBrief
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? LengthGuidance { get; init; }
 
+    /// <summary>Shortest clip accepted, in seconds; drafts are checked against it.</summary>
+    [JsonPropertyName("minSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MinSeconds { get; init; }
+
+    /// <summary>Longest clip accepted, in seconds; drafts are checked against it.</summary>
+    [JsonPropertyName("maxSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MaxSeconds { get; init; }
+
+    /// <summary>The frame a clip must have; drafts are checked against it. One of: `9:16`, `16:9`, `1:1`, `4:5`.</summary>
+    [JsonPropertyName("aspectRatio")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AspectRatio { get; init; }
+
     /// <summary>Captions, format, watermark and similar rules.</summary>
     [JsonPropertyName("editingRequirements")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -598,6 +618,21 @@ public sealed record CampaignsUpdateBodyBrief
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? LengthGuidance { get; init; }
 
+    /// <summary>Shortest clip accepted, in seconds; drafts are checked against it.</summary>
+    [JsonPropertyName("minSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MinSeconds { get; init; }
+
+    /// <summary>Longest clip accepted, in seconds; drafts are checked against it.</summary>
+    [JsonPropertyName("maxSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MaxSeconds { get; init; }
+
+    /// <summary>The frame a clip must have; drafts are checked against it. One of: `9:16`, `16:9`, `1:1`, `4:5`.</summary>
+    [JsonPropertyName("aspectRatio")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AspectRatio { get; init; }
+
     /// <summary>Captions, format, watermark and similar rules.</summary>
     [JsonPropertyName("editingRequirements")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -740,13 +775,19 @@ public sealed record InvitationsCreateBody
     [JsonPropertyName("campaignId")]
     public required string CampaignId { get; init; }
 
-    /// <summary>One of several shapes (`kind: "creators"`, `kind: "email"`, `kind: "open"`); see the API reference.</summary>
+    /// <summary>One of several shapes (`kind: "creators"`, `kind: "email"`, `kind: "emails"`, `kind: "list"`, `kind: "campaign"`, `kind: "open"`); see the API reference.</summary>
     [JsonPropertyName("target")]
     public required JsonElement Target { get; init; }
 
+    /// <summary>A personal note in the invitation. {name}, {username}, {campaign} and {brand} are filled in for each creator.</summary>
     [JsonPropertyName("message")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Message { get; init; }
+
+    /// <summary>Send the invitation again this many days after it was created while it is unanswered, like [3, 7]; ascending, three at most.</summary>
+    [JsonPropertyName("followUpDays")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<long>? FollowUpDays { get; init; }
 
     /// <summary>RFC 3339 timestamp.</summary>
     [JsonPropertyName("expiresAt")]
@@ -828,6 +869,38 @@ public sealed record DraftsRejectBody
 
 /// <summary>DraftsRejectBodyCommentsItem</summary>
 public sealed record DraftsRejectBodyCommentsItem
+{
+    /// <summary>Where in the video, in seconds.</summary>
+    [JsonPropertyName("atSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? AtSeconds { get; init; }
+
+    [JsonPropertyName("text")]
+    public required string Text { get; init; }
+}
+
+/// <summary>DraftsBulkReviewBody</summary>
+public sealed record DraftsBulkReviewBody
+{
+    /// <summary>What the creator reads.</summary>
+    [JsonPropertyName("note")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Note { get; init; }
+
+    [JsonPropertyName("comments")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<DraftsBulkReviewBodyCommentsItem>? Comments { get; init; }
+
+    [JsonPropertyName("draftIds")]
+    public required IReadOnlyList<string> DraftIds { get; init; }
+
+    /// <summary>One of: `approve`, `request_changes`, `reject`.</summary>
+    [JsonPropertyName("decision")]
+    public required string Decision { get; init; }
+}
+
+/// <summary>DraftsBulkReviewBodyCommentsItem</summary>
+public sealed record DraftsBulkReviewBodyCommentsItem
 {
     /// <summary>Where in the video, in seconds.</summary>
     [JsonPropertyName("atSeconds")]
@@ -1142,6 +1215,155 @@ public sealed record WebhooksCreateBody
     [JsonPropertyName("events")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<string>? Events { get; init; }
+}
+
+/// <summary>WebhooksUpdateBody</summary>
+public sealed record WebhooksUpdateBody
+{
+    /// <summary>URI.</summary>
+    [JsonPropertyName("url")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Url { get; init; }
+
+    [JsonPropertyName("events")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Events { get; init; }
+
+    [JsonPropertyName("enabled")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Enabled { get; init; }
+}
+
+/// <summary>SandboxCreatorsCreateBody</summary>
+public sealed record SandboxCreatorsCreateBody
+{
+    [JsonPropertyName("displayName")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DisplayName { get; init; }
+
+    /// <summary>ISO 3166-1 alpha-2, US when absent; decides cpmCentsByCountry and country eligibility.</summary>
+    [JsonPropertyName("country")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Country { get; init; }
+
+    [JsonPropertyName("accounts")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<SandboxCreatorsCreateBodyAccountsItem>? Accounts { get; init; }
+}
+
+/// <summary>SandboxCreatorsCreateBodyAccountsItem</summary>
+public sealed record SandboxCreatorsCreateBodyAccountsItem
+{
+    /// <summary>One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.</summary>
+    [JsonPropertyName("platform")]
+    public required string Platform { get; init; }
+
+    /// <summary>10,000 when absent.</summary>
+    [JsonPropertyName("followers")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? Followers { get; init; }
+}
+
+/// <summary>SandboxJoinBody</summary>
+public sealed record SandboxJoinBody
+{
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("campaignId")]
+    public required string CampaignId { get; init; }
+
+    /// <summary>A test creator (sandbox.creators.list). UUID.</summary>
+    [JsonPropertyName("creatorId")]
+    public required string CreatorId { get; init; }
+
+    [JsonPropertyName("applicationNote")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ApplicationNote { get; init; }
+
+    /// <summary>Answers to the campaign's application questions, by question id.</summary>
+    [JsonPropertyName("answers")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, string>? Answers { get; init; }
+}
+
+/// <summary>SandboxDraftsSubmitBody</summary>
+public sealed record SandboxDraftsSubmitBody
+{
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("campaignId")]
+    public required string CampaignId { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("creatorId")]
+    public required string CreatorId { get; init; }
+
+    /// <summary>One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.</summary>
+    [JsonPropertyName("platform")]
+    public required string Platform { get; init; }
+
+    /// <summary>Any address: nothing is fetched. URI.</summary>
+    [JsonPropertyName("url")]
+    public required string Url { get; init; }
+
+    [JsonPropertyName("caption")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Caption { get; init; }
+
+    [JsonPropertyName("hashtags")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Hashtags { get; init; }
+
+    [JsonPropertyName("note")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Note { get; init; }
+
+    [JsonPropertyName("durationSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? DurationSeconds { get; init; }
+
+    [JsonPropertyName("width")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? Width { get; init; }
+
+    [JsonPropertyName("height")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? Height { get; init; }
+}
+
+/// <summary>SandboxPublicationsSubmitBody</summary>
+public sealed record SandboxPublicationsSubmitBody
+{
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("campaignId")]
+    public required string CampaignId { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("creatorId")]
+    public required string CreatorId { get; init; }
+
+    /// <summary>One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.</summary>
+    [JsonPropertyName("platform")]
+    public required string Platform { get; init; }
+
+    /// <summary>0 when absent.</summary>
+    [JsonPropertyName("views")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? Views { get; init; }
+
+    /// <summary>The approved draft this clip was made from; when absent, the creator's newest approved draft without a post is used. UUID.</summary>
+    [JsonPropertyName("draftId")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DraftId { get; init; }
+}
+
+/// <summary>SandboxPublicationsSetViewsBody</summary>
+public sealed record SandboxPublicationsSetViewsBody
+{
+    [JsonPropertyName("views")]
+    public required long Views { get; init; }
+
+    [JsonPropertyName("removed")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Removed { get; init; }
 }
 
 /// <summary>AssetsCreateBody</summary>
@@ -2062,6 +2284,23 @@ public sealed record ProfileUpdateBody : IExplicitNulls
     private string? _audienceNotes;
     private bool _audienceNotesSet;
 
+    /// <summary>Figures from your own platform analytics. Shown as self-reported, in the Audience section of your profile, and businesses can search by audience country. Set it to null to clear the value; leave it unset to keep it.</summary>
+    [JsonPropertyName("audience")]
+    public ProfileUpdateBodyAudience? Audience
+    {
+        get => _audience;
+
+        // set, not init: the JSON reader assigns every init property, which would mark them all as set
+        set
+        {
+            _audience = value;
+            _audienceSet = true;
+        }
+    }
+
+    private ProfileUpdateBodyAudience? _audience;
+    private bool _audienceSet;
+
     /// <summary>One of: `open`, `limited`, `unavailable`.</summary>
     [JsonPropertyName("availability")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -2125,9 +2364,28 @@ public sealed record ProfileUpdateBody : IExplicitNulls
         "headline" => _headlineSet,
         "location" => _locationSet,
         "audienceNotes" => _audienceNotesSet,
+        "audience" => _audienceSet,
         "country" => _countrySet,
         _ => false,
     };
+}
+
+/// <summary>ProfileUpdateBodyAudience</summary>
+public sealed record ProfileUpdateBodyAudience
+{
+    /// <summary>Percent of your audience per country, like {"US": 60, "GB": 20}; five countries at most, 100 in total at most.</summary>
+    [JsonPropertyName("countries")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, long>? Countries { get; init; }
+
+    /// <summary>Your largest age group. One of: `13-17`, `18-24`, `25-34`, `35-44`, `45+`.</summary>
+    [JsonPropertyName("ageGroup")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AgeGroup { get; init; }
+
+    [JsonPropertyName("femalePercent")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? FemalePercent { get; init; }
 }
 
 /// <summary>ProfileUpdateBodyLinksItem</summary>
@@ -2382,6 +2640,20 @@ public sealed record CreatorDraftsSubmitBody
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Note { get; init; }
 
+    /// <summary>Length of the video in seconds; needed when the brief sets minSeconds or maxSeconds.</summary>
+    [JsonPropertyName("durationSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? DurationSeconds { get; init; }
+
+    /// <summary>Frame width in pixels; with height, needed when the brief sets aspectRatio.</summary>
+    [JsonPropertyName("width")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? Width { get; init; }
+
+    [JsonPropertyName("height")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? Height { get; init; }
+
     /// <summary>UUID.</summary>
     [JsonPropertyName("campaignId")]
     public required string CampaignId { get; init; }
@@ -2411,6 +2683,20 @@ public sealed record CreatorDraftsReviseBody
     [JsonPropertyName("note")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Note { get; init; }
+
+    /// <summary>Length of the video in seconds; needed when the brief sets minSeconds or maxSeconds.</summary>
+    [JsonPropertyName("durationSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? DurationSeconds { get; init; }
+
+    /// <summary>Frame width in pixels; with height, needed when the brief sets aspectRatio.</summary>
+    [JsonPropertyName("width")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? Width { get; init; }
+
+    [JsonPropertyName("height")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? Height { get; init; }
 }
 
 /// <summary>CreatorUploadsCreateBody</summary>
@@ -3026,6 +3312,12 @@ public sealed record AccountOrganization
     [JsonPropertyName("platformFeeBps")]
     public required long? PlatformFeeBps { get; init; }
 
+    [JsonPropertyName("creditLimitCents")]
+    public required long CreditLimitCents { get; init; }
+
+    [JsonPropertyName("sandbox")]
+    public required bool Sandbox { get; init; }
+
     /// <summary>RFC 3339 timestamp.</summary>
     [JsonPropertyName("verifiedAt")]
     public required DateTimeOffset? VerifiedAt { get; init; }
@@ -3223,6 +3515,9 @@ public sealed record Campaign
     /// <summary>One of: `draft`, `pending_review`, `scheduled`, `active`, `paused`, `budget_exhausted`, `completed`, `cancelled`, `archived`.</summary>
     [JsonPropertyName("status")]
     public required string Status { get; init; }
+
+    [JsonPropertyName("sandbox")]
+    public required bool Sandbox { get; init; }
 
     /// <summary>One of: `public`, `application`, `invite_only`.</summary>
     [JsonPropertyName("accessMode")]
@@ -3699,6 +3994,12 @@ public sealed record Invitation
     [JsonPropertyName("message")]
     public required string? Message { get; init; }
 
+    [JsonPropertyName("followUpDays")]
+    public required IReadOnlyList<long> FollowUpDays { get; init; }
+
+    [JsonPropertyName("followUpsSent")]
+    public required long FollowUpsSent { get; init; }
+
     /// <summary>One of: `pending`, `accepted`, `revoked`, `expired`.</summary>
     [JsonPropertyName("status")]
     public required string Status { get; init; }
@@ -3773,13 +4074,17 @@ public sealed record ContentDraft
     [JsonPropertyName("rounds")]
     public required IReadOnlyList<ContentDraftRoundsItem> Rounds { get; init; }
 
-    /// <summary>The current caption and hashtags against the brief: mentions, hashtags, disclosure, prohibited claims.</summary>
+    /// <summary>The current version against the brief: mentions, hashtags, disclosure, prohibited claims (word for word, and by meaning where a reader is configured), length and frame.</summary>
     [JsonPropertyName("checks")]
     public required IReadOnlyList<ContentDraftChecksItem> Checks { get; init; }
 
     /// <summary>UUID.</summary>
     [JsonPropertyName("publicationId")]
     public required string? PublicationId { get; init; }
+
+    /// <summary>The published post compared with this draft (hashtags, length), where the platform lets the post be read; null until then. Not ok: the publication waits for a reviewer and earns nothing meanwhile.</summary>
+    [JsonPropertyName("postMatch")]
+    public required ContentDraftPostMatch? PostMatch { get; init; }
 
     /// <summary>RFC 3339 timestamp.</summary>
     [JsonPropertyName("submittedAt")]
@@ -3825,6 +4130,19 @@ public sealed record ContentDraftRoundsItem
     [JsonPropertyName("submittedAt")]
     public required DateTimeOffset SubmittedAt { get; init; }
 
+    /// <summary>Length of the video, as the upload stated it.</summary>
+    [JsonPropertyName("durationSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? DurationSeconds { get; init; }
+
+    [JsonPropertyName("width")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? Width { get; init; }
+
+    [JsonPropertyName("height")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? Height { get; init; }
+
     /// <summary>One of: `approve`, `request_changes`, `reject`.</summary>
     [JsonPropertyName("decision")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -3869,6 +4187,42 @@ public sealed record ContentDraftChecksItem
 
     [JsonPropertyName("ok")]
     public required bool Ok { get; init; }
+}
+
+/// <summary>ContentDraftPostMatch</summary>
+public sealed record ContentDraftPostMatch
+{
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("checkedAt")]
+    public required DateTimeOffset CheckedAt { get; init; }
+
+    [JsonPropertyName("ok")]
+    public required bool Ok { get; init; }
+
+    [JsonPropertyName("problems")]
+    public required IReadOnlyList<string> Problems { get; init; }
+}
+
+/// <summary>DraftsBulkReviewResponse</summary>
+public sealed record DraftsBulkReviewResponse
+{
+    [JsonPropertyName("results")]
+    public required IReadOnlyList<DraftsBulkReviewResponseResultsItem> Results { get; init; }
+}
+
+/// <summary>DraftsBulkReviewResponseResultsItem</summary>
+public sealed record DraftsBulkReviewResponseResultsItem
+{
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+
+    [JsonPropertyName("ok")]
+    public required bool Ok { get; init; }
+
+    [JsonPropertyName("error")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Error { get; init; }
 }
 
 /// <summary>PublicationsListResponse</summary>
@@ -3962,6 +4316,11 @@ public sealed record PublicationWithCreator
 
     [JsonPropertyName("accountHandle")]
     public required string? AccountHandle { get; init; }
+
+    /// <summary>In the library listing.</summary>
+    [JsonPropertyName("campaignName")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CampaignName { get; init; }
 }
 
 /// <summary>Publication</summary>
@@ -4306,6 +4665,22 @@ public sealed record ConversionsListResponseTotals
     /// <summary>Integer cents.</summary>
     [JsonPropertyName("revenuePerAmbassadorCents")]
     public required long? RevenuePerAmbassadorCents { get; init; }
+
+    /// <summary>Conversions that are a lead or a sign-up.</summary>
+    [JsonPropertyName("signups")]
+    public required long Signups { get; init; }
+
+    /// <summary>Conversions that are a first payment; renewals are not counted.</summary>
+    [JsonPropertyName("purchases")]
+    public required long Purchases { get; init; }
+
+    /// <summary>All commissions of the campaign divided by its sign-ups; null without one.</summary>
+    [JsonPropertyName("costPerSignupCents")]
+    public required long? CostPerSignupCents { get; init; }
+
+    /// <summary>All commissions of the campaign divided by its purchases; null without one.</summary>
+    [JsonPropertyName("costPerCustomerCents")]
+    public required long? CostPerCustomerCents { get; init; }
 }
 
 /// <summary>ConversionsReportResponse</summary>
@@ -4656,6 +5031,99 @@ public sealed record CampaignsRefundResponse
     public required long RefundedCents { get; init; }
 }
 
+/// <summary>Invoices</summary>
+public sealed record Invoices
+{
+    [JsonPropertyName("credit")]
+    public required InvoicesCredit Credit { get; init; }
+
+    [JsonPropertyName("invoices")]
+    public required IReadOnlyList<Invoice> InvoicesValue { get; init; }
+}
+
+/// <summary>InvoicesCredit</summary>
+public sealed record InvoicesCredit
+{
+    /// <summary>Integer cents.</summary>
+    [JsonPropertyName("limitCents")]
+    public required long LimitCents { get; init; }
+
+    /// <summary>Integer cents.</summary>
+    [JsonPropertyName("usedCents")]
+    public required long UsedCents { get; init; }
+
+    /// <summary>Integer cents.</summary>
+    [JsonPropertyName("availableCents")]
+    public required long AvailableCents { get; init; }
+
+    [JsonPropertyName("overdue")]
+    public required bool Overdue { get; init; }
+}
+
+/// <summary>Invoice</summary>
+public sealed record Invoice
+{
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("orgId")]
+    public required string OrgId { get; init; }
+
+    [JsonPropertyName("period")]
+    public required string Period { get; init; }
+
+    [JsonPropertyName("amountCents")]
+    public required long AmountCents { get; init; }
+
+    [JsonPropertyName("currency")]
+    public required string Currency { get; init; }
+
+    [JsonPropertyName("lines")]
+    public required IReadOnlyList<InvoiceLinesItem> Lines { get; init; }
+
+    /// <summary>One of: `open`, `paid`, `void`.</summary>
+    [JsonPropertyName("status")]
+    public required string Status { get; init; }
+
+    [JsonPropertyName("provider")]
+    public required string Provider { get; init; }
+
+    [JsonPropertyName("externalId")]
+    public required string? ExternalId { get; init; }
+
+    [JsonPropertyName("payUrl")]
+    public required string? PayUrl { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("dueAt")]
+    public required DateTimeOffset DueAt { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("paidAt")]
+    public required DateTimeOffset? PaidAt { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("createdAt")]
+    public required DateTimeOffset CreatedAt { get; init; }
+}
+
+/// <summary>InvoiceLinesItem</summary>
+public sealed record InvoiceLinesItem
+{
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("campaignId")]
+    public required string CampaignId { get; init; }
+
+    [JsonPropertyName("name")]
+    public required string Name { get; init; }
+
+    /// <summary>Negative when reversed earnings are credited back.</summary>
+    [JsonPropertyName("cents")]
+    public required long Cents { get; init; }
+}
+
 /// <summary>DisputesListResponse</summary>
 public sealed record DisputesListResponse : IPage<Dispute>
 {
@@ -4875,6 +5343,10 @@ public sealed record CreatorSearchResult
     [JsonPropertyName("creatorTypes")]
     public required IReadOnlyList<string> CreatorTypes { get; init; }
 
+    /// <summary>Who watches, as the creator states it from their own platform analytics. Self-reported: Click Ambassador has not checked it.</summary>
+    [JsonPropertyName("audience")]
+    public required CreatorSearchResultAudience? Audience { get; init; }
+
     [JsonPropertyName("socialAccounts")]
     public required IReadOnlyList<SocialAccount> SocialAccounts { get; init; }
 
@@ -4884,6 +5356,24 @@ public sealed record CreatorSearchResult
     /// <summary>One of: `prospect`, `contacted`, `interested`, `invitation_sent`, `registered`, `application_received`, `approved`, `active`, `inactive`.</summary>
     [JsonPropertyName("pipelineStatus")]
     public required string? PipelineStatus { get; init; }
+}
+
+/// <summary>CreatorSearchResultAudience</summary>
+public sealed record CreatorSearchResultAudience
+{
+    /// <summary>Percent of the audience per country, five at most.</summary>
+    [JsonPropertyName("countries")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, long>? Countries { get; init; }
+
+    /// <summary>The largest age group. One of: `13-17`, `18-24`, `25-34`, `35-44`, `45+`.</summary>
+    [JsonPropertyName("ageGroup")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AgeGroup { get; init; }
+
+    [JsonPropertyName("femalePercent")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? FemalePercent { get; init; }
 }
 
 /// <summary>SocialAccount</summary>
@@ -5532,6 +6022,17 @@ public sealed record WebhooksListResponseItem
     [JsonPropertyName("events")]
     public required IReadOnlyList<string> Events { get; init; }
 
+    /// <summary>Failed attempts in a row; 25 pause the address.</summary>
+    [JsonPropertyName("failures")]
+    public required long Failures { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("disabledAt")]
+    public required DateTimeOffset? DisabledAt { get; init; }
+
+    [JsonPropertyName("disabledReason")]
+    public required string? DisabledReason { get; init; }
+
     /// <summary>RFC 3339 timestamp.</summary>
     [JsonPropertyName("createdAt")]
     public required DateTimeOffset CreatedAt { get; init; }
@@ -5554,6 +6055,17 @@ public sealed record WebhookWithSecret
     [JsonPropertyName("events")]
     public required IReadOnlyList<string> Events { get; init; }
 
+    /// <summary>Failed attempts in a row; 25 pause the address.</summary>
+    [JsonPropertyName("failures")]
+    public required long Failures { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("disabledAt")]
+    public required DateTimeOffset? DisabledAt { get; init; }
+
+    [JsonPropertyName("disabledReason")]
+    public required string? DisabledReason { get; init; }
+
     /// <summary>RFC 3339 timestamp.</summary>
     [JsonPropertyName("createdAt")]
     public required DateTimeOffset CreatedAt { get; init; }
@@ -5563,12 +6075,135 @@ public sealed record WebhookWithSecret
     public required string Secret { get; init; }
 }
 
+/// <summary>WebhooksUpdateResponse</summary>
+public sealed record WebhooksUpdateResponse
+{
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("orgId")]
+    public required string OrgId { get; init; }
+
+    [JsonPropertyName("url")]
+    public required string Url { get; init; }
+
+    [JsonPropertyName("events")]
+    public required IReadOnlyList<string> Events { get; init; }
+
+    /// <summary>Failed attempts in a row; 25 pause the address.</summary>
+    [JsonPropertyName("failures")]
+    public required long Failures { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("disabledAt")]
+    public required DateTimeOffset? DisabledAt { get; init; }
+
+    [JsonPropertyName("disabledReason")]
+    public required string? DisabledReason { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("createdAt")]
+    public required DateTimeOffset CreatedAt { get; init; }
+}
+
 /// <summary>WebhooksDeleteResponse</summary>
 public sealed record WebhooksDeleteResponse
 {
     /// <summary>Always `true`.</summary>
     [JsonPropertyName("deleted")]
     public required bool Deleted { get; init; }
+}
+
+/// <summary>WebhooksTestResponse</summary>
+public sealed record WebhooksTestResponse
+{
+    [JsonPropertyName("ok")]
+    public required bool Ok { get; init; }
+
+    [JsonPropertyName("status")]
+    public required long? Status { get; init; }
+
+    [JsonPropertyName("error")]
+    public required string? Error { get; init; }
+}
+
+/// <summary>WebhookDelivery</summary>
+public sealed record WebhookDelivery
+{
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("endpointId")]
+    public required string EndpointId { get; init; }
+
+    [JsonPropertyName("eventId")]
+    public required string EventId { get; init; }
+
+    [JsonPropertyName("eventType")]
+    public required string EventType { get; init; }
+
+    [JsonPropertyName("attempts")]
+    public required long Attempts { get; init; }
+
+    [JsonPropertyName("status")]
+    public required long? Status { get; init; }
+
+    [JsonPropertyName("error")]
+    public required string? Error { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("deliveredAt")]
+    public required DateTimeOffset? DeliveredAt { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("createdAt")]
+    public required DateTimeOffset CreatedAt { get; init; }
+}
+
+/// <summary>TestCreator</summary>
+public sealed record TestCreator
+{
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+
+    [JsonPropertyName("username")]
+    public required string Username { get; init; }
+
+    [JsonPropertyName("displayName")]
+    public required string DisplayName { get; init; }
+
+    [JsonPropertyName("country")]
+    public required string? Country { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("createdAt")]
+    public required DateTimeOffset CreatedAt { get; init; }
+
+    [JsonPropertyName("accounts")]
+    public required IReadOnlyList<TestCreatorAccountsItem> Accounts { get; init; }
+}
+
+/// <summary>TestCreatorAccountsItem</summary>
+public sealed record TestCreatorAccountsItem
+{
+    /// <summary>The socialAccountId of this creator on the platform. UUID.</summary>
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+
+    /// <summary>One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.</summary>
+    [JsonPropertyName("platform")]
+    public required string Platform { get; init; }
+
+    [JsonPropertyName("handle")]
+    public required string Handle { get; init; }
+
+    [JsonPropertyName("followers")]
+    public required long? Followers { get; init; }
 }
 
 /// <summary>AssetsListResponse</summary>
@@ -6519,6 +7154,12 @@ public sealed record Organization
     [JsonPropertyName("platformFeeBps")]
     public required long? PlatformFeeBps { get; init; }
 
+    [JsonPropertyName("creditLimitCents")]
+    public required long CreditLimitCents { get; init; }
+
+    [JsonPropertyName("sandbox")]
+    public required bool Sandbox { get; init; }
+
     /// <summary>RFC 3339 timestamp.</summary>
     [JsonPropertyName("verifiedAt")]
     public required DateTimeOffset? VerifiedAt { get; init; }
@@ -6706,6 +7347,10 @@ public sealed record CreatorProfile
     [JsonPropertyName("audienceNotes")]
     public required string? AudienceNotes { get; init; }
 
+    /// <summary>Who watches, as the creator states it from their own platform analytics. Self-reported: Click Ambassador has not checked it.</summary>
+    [JsonPropertyName("audience")]
+    public required CreatorProfileAudience? Audience { get; init; }
+
     /// <summary>One of: `open`, `limited`, `unavailable`.</summary>
     [JsonPropertyName("availability")]
     public required string Availability { get; init; }
@@ -6737,6 +7382,24 @@ public sealed record CreatorProfile
 
     [JsonPropertyName("socialAccounts")]
     public required IReadOnlyList<CreatorSocialAccount> SocialAccounts { get; init; }
+}
+
+/// <summary>CreatorProfileAudience</summary>
+public sealed record CreatorProfileAudience
+{
+    /// <summary>Percent of the audience per country, five at most.</summary>
+    [JsonPropertyName("countries")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, long>? Countries { get; init; }
+
+    /// <summary>The largest age group. One of: `13-17`, `18-24`, `25-34`, `35-44`, `45+`.</summary>
+    [JsonPropertyName("ageGroup")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AgeGroup { get; init; }
+
+    [JsonPropertyName("femalePercent")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? FemalePercent { get; init; }
 }
 
 /// <summary>CreatorProfileLinksItem</summary>
@@ -7668,6 +8331,21 @@ public sealed record CreatorCampaignOfferBrief
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? LengthGuidance { get; init; }
 
+    /// <summary>Shortest clip accepted, in seconds; drafts are checked against it.</summary>
+    [JsonPropertyName("minSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MinSeconds { get; init; }
+
+    /// <summary>Longest clip accepted, in seconds; drafts are checked against it.</summary>
+    [JsonPropertyName("maxSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MaxSeconds { get; init; }
+
+    /// <summary>The frame a clip must have; drafts are checked against it. One of: `9:16`, `16:9`, `1:1`, `4:5`.</summary>
+    [JsonPropertyName("aspectRatio")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AspectRatio { get; init; }
+
     /// <summary>Captions, format, watermark and similar rules.</summary>
     [JsonPropertyName("editingRequirements")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -7906,6 +8584,21 @@ public sealed record CreatorInvitationPreviewCampaignBrief
     [JsonPropertyName("lengthGuidance")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? LengthGuidance { get; init; }
+
+    /// <summary>Shortest clip accepted, in seconds; drafts are checked against it.</summary>
+    [JsonPropertyName("minSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MinSeconds { get; init; }
+
+    /// <summary>Longest clip accepted, in seconds; drafts are checked against it.</summary>
+    [JsonPropertyName("maxSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MaxSeconds { get; init; }
+
+    /// <summary>The frame a clip must have; drafts are checked against it. One of: `9:16`, `16:9`, `1:1`, `4:5`.</summary>
+    [JsonPropertyName("aspectRatio")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AspectRatio { get; init; }
 
     /// <summary>Captions, format, watermark and similar rules.</summary>
     [JsonPropertyName("editingRequirements")]
@@ -8202,13 +8895,17 @@ public sealed record CreatorDraft
     [JsonPropertyName("rounds")]
     public required IReadOnlyList<CreatorDraftRoundsItem> Rounds { get; init; }
 
-    /// <summary>The current caption and hashtags against the brief; fix what is not ok before the reviewer has to ask.</summary>
+    /// <summary>The current version against the brief; fix what is not ok before the reviewer has to ask.</summary>
     [JsonPropertyName("checks")]
     public required IReadOnlyList<CreatorDraftChecksItem> Checks { get; init; }
 
     /// <summary>UUID.</summary>
     [JsonPropertyName("publicationId")]
     public required string? PublicationId { get; init; }
+
+    /// <summary>The published post compared with this draft (hashtags, length), where the platform lets the post be read; null until then. Not ok: the publication waits for a reviewer and earns nothing meanwhile.</summary>
+    [JsonPropertyName("postMatch")]
+    public required CreatorDraftPostMatch? PostMatch { get; init; }
 
     /// <summary>RFC 3339 timestamp.</summary>
     [JsonPropertyName("submittedAt")]
@@ -8253,6 +8950,19 @@ public sealed record CreatorDraftRoundsItem
     /// <summary>RFC 3339 timestamp.</summary>
     [JsonPropertyName("submittedAt")]
     public required DateTimeOffset SubmittedAt { get; init; }
+
+    /// <summary>Length of the video, as the upload stated it.</summary>
+    [JsonPropertyName("durationSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? DurationSeconds { get; init; }
+
+    [JsonPropertyName("width")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? Width { get; init; }
+
+    [JsonPropertyName("height")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? Height { get; init; }
 
     /// <summary>One of: `approve`, `request_changes`, `reject`.</summary>
     [JsonPropertyName("decision")]
@@ -8299,6 +9009,20 @@ public sealed record CreatorDraftChecksItem
 
     [JsonPropertyName("ok")]
     public required bool Ok { get; init; }
+}
+
+/// <summary>CreatorDraftPostMatch</summary>
+public sealed record CreatorDraftPostMatch
+{
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("checkedAt")]
+    public required DateTimeOffset CheckedAt { get; init; }
+
+    [JsonPropertyName("ok")]
+    public required bool Ok { get; init; }
+
+    [JsonPropertyName("problems")]
+    public required IReadOnlyList<string> Problems { get; init; }
 }
 
 /// <summary>CreatorUpload</summary>
@@ -9772,6 +10496,21 @@ public sealed record PublicCampaignBrief
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? LengthGuidance { get; init; }
 
+    /// <summary>Shortest clip accepted, in seconds; drafts are checked against it.</summary>
+    [JsonPropertyName("minSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MinSeconds { get; init; }
+
+    /// <summary>Longest clip accepted, in seconds; drafts are checked against it.</summary>
+    [JsonPropertyName("maxSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MaxSeconds { get; init; }
+
+    /// <summary>The frame a clip must have; drafts are checked against it. One of: `9:16`, `16:9`, `1:1`, `4:5`.</summary>
+    [JsonPropertyName("aspectRatio")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AspectRatio { get; init; }
+
     /// <summary>Captions, format, watermark and similar rules.</summary>
     [JsonPropertyName("editingRequirements")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -10154,6 +10893,10 @@ public sealed record PublicCreator
     [JsonPropertyName("audienceNotes")]
     public required string? AudienceNotes { get; init; }
 
+    /// <summary>Who watches, as the creator states it from their own platform analytics. Self-reported: Click Ambassador has not checked it.</summary>
+    [JsonPropertyName("audience")]
+    public required PublicCreatorAudience? Audience { get; init; }
+
     [JsonPropertyName("links")]
     public required IReadOnlyList<PublicCreatorLinksItem> Links { get; init; }
 
@@ -10209,6 +10952,24 @@ public sealed record PublicCreatorTrackRecord
     /// <summary>Percent of reviewed publications that were approved.</summary>
     [JsonPropertyName("approvalRate")]
     public required double? ApprovalRate { get; init; }
+}
+
+/// <summary>PublicCreatorAudience</summary>
+public sealed record PublicCreatorAudience
+{
+    /// <summary>Percent of the audience per country, five at most.</summary>
+    [JsonPropertyName("countries")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, long>? Countries { get; init; }
+
+    /// <summary>The largest age group. One of: `13-17`, `18-24`, `25-34`, `35-44`, `45+`.</summary>
+    [JsonPropertyName("ageGroup")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AgeGroup { get; init; }
+
+    [JsonPropertyName("femalePercent")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? FemalePercent { get; init; }
 }
 
 /// <summary>PublicCreatorLinksItem</summary>
@@ -10509,10 +11270,18 @@ public sealed record PublicationsListParams
     public long? Offset { get; init; }
 
     /// <summary>UUID.</summary>
-    public required string CampaignId { get; init; }
+    public string? CampaignId { get; init; }
 
     /// <summary>One of: `submitted`, `pending_verification`, `verified`, `rejected`, `restricted`, `removed`, `unavailable`.</summary>
     public string? Status { get; init; }
+
+    /// <summary>One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.</summary>
+    public string? Platform { get; init; }
+
+    public long? MinViews { get; init; }
+
+    /// <summary>One of: `newest`, `views`.</summary>
+    public string? Sort { get; init; }
 
     internal List<KeyValuePair<string, string>> ToQuery()
     {
@@ -10521,6 +11290,9 @@ public sealed record PublicationsListParams
         QueryString.Add(query, "offset", Offset);
         QueryString.Add(query, "campaignId", CampaignId);
         QueryString.Add(query, "status", Status);
+        QueryString.Add(query, "platform", Platform);
+        QueryString.Add(query, "minViews", MinViews);
+        QueryString.Add(query, "sort", Sort);
         return query;
     }
 }
@@ -10675,6 +11447,10 @@ public sealed record CreatorsSearchParams
 
     public string? Country { get; init; }
 
+    public string? AudienceCountry { get; init; }
+
+    public long? MinAudiencePercent { get; init; }
+
     public string? Language { get; init; }
 
     public bool? Verified { get; init; }
@@ -10697,6 +11473,8 @@ public sealed record CreatorsSearchParams
         QueryString.Add(query, "maxFollowers", MaxFollowers);
         QueryString.Add(query, "verifiedFollowersOnly", VerifiedFollowersOnly);
         QueryString.Add(query, "country", Country);
+        QueryString.Add(query, "audienceCountry", AudienceCountry);
+        QueryString.Add(query, "minAudiencePercent", MinAudiencePercent);
         QueryString.Add(query, "language", Language);
         QueryString.Add(query, "verified", Verified);
         QueryString.Add(query, "minVerifiedViews", MinVerifiedViews);
@@ -10717,6 +11495,19 @@ public sealed record RulesListParams
     {
         var query = new List<KeyValuePair<string, string>>();
         QueryString.Add(query, "campaignId", CampaignId);
+        return query;
+    }
+}
+
+/// <summary>Query parameters of <c>webhooks.deliveries.list</c>.</summary>
+public sealed record WebhooksDeliveriesListParams
+{
+    public long? Limit { get; init; }
+
+    internal List<KeyValuePair<string, string>> ToQuery()
+    {
+        var query = new List<KeyValuePair<string, string>>();
+        QueryString.Add(query, "limit", Limit);
         return query;
     }
 }

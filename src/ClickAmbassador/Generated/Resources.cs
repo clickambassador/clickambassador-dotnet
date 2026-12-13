@@ -412,7 +412,7 @@ public sealed class InvitationsResource
         Paginator.AllAsync<Models.InvitationsListResponse, Models.Invitation>(_client, ApiOperations.InvitationsList, [], query.ToQuery(), options, cancellationToken);
 
     /// <summary>Invite creators, an email address, or create an open link.</summary>
-    /// <remarks>Invites up to 500 creators by id (each is notified), one email address (an email is sent), or makes an open link anyone can accept. Creators already invited or participating are skipped and listed in skippedCreatorIds. Free; nothing is owed until an invited creator earns. Operation invitations.create: POST /api/v1/invitations. Needs: organization token, scope invitations:write.</remarks>
+    /// <remarks>Also in bulk: a list of email addresses, one of the organization's creator lists, or the creators of another of its campaigns (`target.kind` emails, list, campaign). With `followUpDays` an unanswered invitation is sent again by itself. Invites up to 500 creators by id (each is notified), one email address (an email is sent), or makes an open link anyone can accept. Creators already invited or participating are skipped and listed in skippedCreatorIds. Free; nothing is owed until an invited creator earns. Operation invitations.create: POST /api/v1/invitations. Needs: organization token, scope invitations:write.</remarks>
     public Task<Models.InvitationsCreateResponse> CreateAsync(Models.InvitationsCreateBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         _client.SendAsync<Models.InvitationsCreateResponse>(ApiOperations.InvitationsCreate, [], null, body, false, options, cancellationToken);
 
@@ -466,6 +466,11 @@ public sealed class DraftsResource
     /// <remarks>Ends this draft with a reason the creator reads. The creator can send a different draft. Operation drafts.reject: POST /api/v1/drafts/{id}/reject. Needs: organization token, scope publications:write.</remarks>
     public Task<Models.ContentDraft> RejectAsync(string id, Models.DraftsRejectBody? body = null, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         _client.SendDataAsync<Models.ContentDraft>(ApiOperations.DraftsReject, [("id", id)], null, body, false, options, cancellationToken);
+
+    /// <summary>Give several drafts the same answer.</summary>
+    /// <remarks>Approves, sends back or rejects up to 100 pending drafts of the organization in one call, with one note for all (required unless approving). Each draft is answered by itself: `results` says which went through and why another did not (already answered, the revision limit); an id that is not one of the organization's drafts fails the whole call with 404. Approving pays a campaign's sample fee where one is set. Operation drafts.bulk_review: POST /api/v1/drafts/bulk-review. Needs: organization token, scope publications:write.</remarks>
+    public Task<Models.DraftsBulkReviewResponse> BulkReviewAsync(Models.DraftsBulkReviewBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.DraftsBulkReviewResponse>(ApiOperations.DraftsBulkReview, [], null, body, false, options, cancellationToken);
 }
 
 /// <summary>Operations under <c>publications</c>.</summary>
@@ -482,15 +487,15 @@ public sealed class PublicationsResource
     /// <summary>Operations under <c>publications.metrics</c>.</summary>
     public PublicationsMetricsResource Metrics { get; }
 
-    /// <summary>List the publications submitted to a clipping campaign.</summary>
-    /// <remarks>Every clip creators submitted to one clipping campaign, with its views, what it has earned and who posted it. Filter by status: `submitted` and `pending_verification` are waiting for review. Reads only. Operation publications.list: GET /api/v1/publications. Needs: organization token, scope publications:read.</remarks>
-    public Task<Models.PublicationsListResponse> ListAsync(Models.PublicationsListParams query, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
-        _client.SendAsync<Models.PublicationsListResponse>(ApiOperations.PublicationsList, [], query.ToQuery(), null, false, options, cancellationToken);
+    /// <summary>List the clips creators posted: one campaign's, or the organization's whole library.</summary>
+    /// <remarks>With `campaignId`: every clip submitted to that clipping campaign, oldest first, with its views, what it has earned and who posted it. Without it: the organization's clip library across all campaigns, newest first, or most viewed first with `sort=views`. Filter by status (`submitted` and `pending_verification` are waiting for review), platform and `minViews`. Reads only. Operation publications.list: GET /api/v1/publications. Needs: organization token, scope publications:read.</remarks>
+    public Task<Models.PublicationsListResponse> ListAsync(Models.PublicationsListParams? query = null, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendAsync<Models.PublicationsListResponse>(ApiOperations.PublicationsList, [], query?.ToQuery(), null, false, options, cancellationToken);
 
-    /// <summary>List the publications submitted to a clipping campaign: every row, fetching pages as needed.</summary>
-    /// <remarks>Every clip creators submitted to one clipping campaign, with its views, what it has earned and who posted it. Filter by status: `submitted` and `pending_verification` are waiting for review. Reads only. Operation publications.list: GET /api/v1/publications. Needs: organization token, scope publications:read.</remarks>
-    public IAsyncEnumerable<Models.PublicationWithCreator> ListAllAsync(Models.PublicationsListParams query, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
-        Paginator.AllAsync<Models.PublicationsListResponse, Models.PublicationWithCreator>(_client, ApiOperations.PublicationsList, [], query.ToQuery(), options, cancellationToken);
+    /// <summary>List the clips creators posted: one campaign's, or the organization's whole library: every row, fetching pages as needed.</summary>
+    /// <remarks>With `campaignId`: every clip submitted to that clipping campaign, oldest first, with its views, what it has earned and who posted it. Without it: the organization's clip library across all campaigns, newest first, or most viewed first with `sort=views`. Filter by status (`submitted` and `pending_verification` are waiting for review), platform and `minViews`. Reads only. Operation publications.list: GET /api/v1/publications. Needs: organization token, scope publications:read.</remarks>
+    public IAsyncEnumerable<Models.PublicationWithCreator> ListAllAsync(Models.PublicationsListParams? query = null, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        Paginator.AllAsync<Models.PublicationsListResponse, Models.PublicationWithCreator>(_client, ApiOperations.PublicationsList, [], query?.ToQuery(), options, cancellationToken);
 
     /// <summary>Approve, reject, flag or send back a publication.</summary>
     /// <remarks>Decides on a submitted clip. `approve` verifies it, so its views earn from the campaign budget; `reject` ends it; `request_changes` sends it back to the creator; `flag` raises it for a fraud check. Every decision except `approve` needs a note the creator can read. What an approval credits at once counts against the token's daily cap; passing it undoes the call. Operation publications.review: POST /api/v1/publications/{id}/review. Needs: organization token, scope publications:write, scope money:write. Moves money: also needs money:write and counts against the token's daily cap.</remarks>
@@ -534,12 +539,12 @@ public sealed class ConversionsResource
     public ConversionsEventsResource Events { get; }
 
     /// <summary>Referral results of an ambassador campaign, per ambassador.</summary>
-    /// <remarks>Clicks, conversions, revenue and commission for one ambassador campaign: campaign totals plus one row per ambassador with their referral link and code. A null count means the program's platform does not report it. Reads only. Operation conversions.list: GET /api/v1/conversions. Needs: organization token, scope conversions:read.</remarks>
+    /// <remarks>Clicks, conversions, revenue and commission for one ambassador campaign: campaign totals (with what a sign-up and a paying customer cost in commission) plus one row per ambassador with their referral link and code. A null count means the program's platform does not report it. Reads only. Operation conversions.list: GET /api/v1/conversions. Needs: organization token, scope conversions:read.</remarks>
     public Task<Models.ConversionsListResponse> ListAsync(Models.ConversionsListParams query, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         _client.SendAsync<Models.ConversionsListResponse>(ApiOperations.ConversionsList, [], query.ToQuery(), null, false, options, cancellationToken);
 
     /// <summary>Referral results of an ambassador campaign, per ambassador: every row, fetching pages as needed.</summary>
-    /// <remarks>Clicks, conversions, revenue and commission for one ambassador campaign: campaign totals plus one row per ambassador with their referral link and code. A null count means the program's platform does not report it. Reads only. Operation conversions.list: GET /api/v1/conversions. Needs: organization token, scope conversions:read.</remarks>
+    /// <remarks>Clicks, conversions, revenue and commission for one ambassador campaign: campaign totals (with what a sign-up and a paying customer cost in commission) plus one row per ambassador with their referral link and code. A null count means the program's platform does not report it. Reads only. Operation conversions.list: GET /api/v1/conversions. Needs: organization token, scope conversions:read.</remarks>
     public IAsyncEnumerable<Models.AmbassadorPerformance> ListAllAsync(Models.ConversionsListParams query, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         Paginator.AllAsync<Models.ConversionsListResponse, Models.AmbassadorPerformance>(_client, ApiOperations.ConversionsList, [], query.ToQuery(), options, cancellationToken);
 
@@ -610,6 +615,22 @@ public sealed class PayoutsResource
     /// <remarks>Money movement per campaign: budget, earned and paid out to creators, and the funding payments behind them. Individual creator payouts combine earnings from several businesses, so they are not exposed to any one of them. Reads only. Operation payouts.list: GET /api/v1/payouts. Needs: organization token, scope finance:read.</remarks>
     public IAsyncEnumerable<Models.CampaignFinancials> ListAllAsync(Models.PayoutsListParams? query = null, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         Paginator.AllAsync<Models.PayoutsListResponse, Models.CampaignFinancials>(_client, ApiOperations.PayoutsList, [], query?.ToQuery(), options, cancellationToken);
+}
+
+/// <summary>Operations under <c>invoices</c>.</summary>
+public sealed class InvoicesResource
+{
+    private readonly ClickAmbassadorClient _client;
+
+    internal InvoicesResource(ClickAmbassadorClient client)
+    {
+        _client = client;
+    }
+
+    /// <summary>The organization's invoices and its credit.</summary>
+    /// <remarks>For campaigns on invoiced funding (`config.funding.mode` postpaid): `credit` is the limit Click Ambassador gave the organization, what its invoiced campaigns use of it and what is free for a new budget; `overdue` true blocks publishing and budget raises. `invoices` are the monthly bills, newest first, each with its spend per campaign (`lines`), due date and, when it can be paid online, `payUrl`. An invoice past its due date pauses the running invoiced campaigns. Reads only. Operation invoices.list: GET /api/v1/invoices. Needs: organization token, scope finance:read.</remarks>
+    public Task<Models.Invoices> ListAsync(RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.Invoices>(ApiOperations.InvoicesList, [], null, null, false, options, cancellationToken);
 }
 
 /// <summary>Operations under <c>disputes</c>.</summary>
@@ -942,7 +963,11 @@ public sealed class WebhooksResource
     internal WebhooksResource(ClickAmbassadorClient client)
     {
         _client = client;
+        Deliveries = new WebhooksDeliveriesResource(client);
     }
+
+    /// <summary>Operations under <c>webhooks.deliveries</c>.</summary>
+    public WebhooksDeliveriesResource Deliveries { get; }
 
     /// <summary>The addresses the organization's events are sent to.</summary>
     /// <remarks>Every webhook address with the event types it receives (an empty list means all). The signing secret is shown only when the address is created. Reads only. Operation webhooks.list: GET /api/v1/webhooks. Needs: organization token, scope organization:read.</remarks>
@@ -954,10 +979,127 @@ public sealed class WebhooksResource
     public Task<Models.WebhookWithSecret> CreateAsync(Models.WebhooksCreateBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         _client.SendDataAsync<Models.WebhookWithSecret>(ApiOperations.WebhooksCreate, [], null, body, false, options, cancellationToken);
 
+    /// <summary>Change, pause or resume a webhook address.</summary>
+    /// <remarks>Another https address, other event types (an empty list means all), or `enabled`: false pauses the address, true resumes it and starts its failure count again. An address is paused by itself after 25 failed attempts in a row (`disabledAt`, `disabledReason`); events that happened while it was paused are not sent later. Operation webhooks.update: PATCH /api/v1/webhooks/{id}. Needs: organization token, scope organization:write.</remarks>
+    public Task<Models.WebhooksUpdateResponse> UpdateAsync(string id, Models.WebhooksUpdateBody? body = null, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.WebhooksUpdateResponse>(ApiOperations.WebhooksUpdate, [("id", id)], null, body, false, options, cancellationToken);
+
     /// <summary>Stop sending events to an address.</summary>
     /// <remarks>Removes the address; events already queued for it are dropped. 404 when it is not the organization's. Operation webhooks.delete: DELETE /api/v1/webhooks/{id}. Needs: organization token, scope organization:write. Destructive: deletes or irreversibly ends something.</remarks>
     public Task<Models.WebhooksDeleteResponse> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         _client.SendDataAsync<Models.WebhooksDeleteResponse>(ApiOperations.WebhooksDelete, [("id", id)], null, null, false, options, cancellationToken);
+
+    /// <summary>Replace a webhook address's signing secret.</summary>
+    /// <remarks>The answer carries the new secret, once. The old one stops verifying immediately, so update the receiver straight away. Operation webhooks.rotate_secret: POST /api/v1/webhooks/{id}/rotate-secret. Needs: organization token, scope organization:write.</remarks>
+    public Task<Models.WebhookWithSecret> RotateSecretAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.WebhookWithSecret>(ApiOperations.WebhooksRotateSecret, [("id", id)], null, null, false, options, cancellationToken);
+
+    /// <summary>Send a test event to a webhook address.</summary>
+    /// <remarks>Posts `{id, type: "webhook.test", data}` to the address now, signed like every delivery, and answers with what came back: `ok` (a 2xx status), `status`, or `error` when the address did not answer. Works on a paused address too; it is not counted as a delivery or a failure. Operation webhooks.test: POST /api/v1/webhooks/{id}/test. Needs: organization token, scope organization:write.</remarks>
+    public Task<Models.WebhooksTestResponse> TestAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.WebhooksTestResponse>(ApiOperations.WebhooksTest, [("id", id)], null, null, false, options, cancellationToken);
+}
+
+/// <summary>Operations under <c>webhooks.deliveries</c>.</summary>
+public sealed class WebhooksDeliveriesResource
+{
+    private readonly ClickAmbassadorClient _client;
+
+    internal WebhooksDeliveriesResource(ClickAmbassadorClient client)
+    {
+        _client = client;
+    }
+
+    /// <summary>What was sent to a webhook address and what came back.</summary>
+    /// <remarks>The last deliveries to the address, newest first: the event, how many attempts it took, the last HTTP status or error, and when it was delivered (null: not yet, it is being retried or was given up). Kept 30 days. Reads only. Operation webhooks.deliveries.list: GET /api/v1/webhooks/{id}/deliveries. Needs: organization token, scope organization:read.</remarks>
+    public Task<IReadOnlyList<Models.WebhookDelivery>> ListAsync(string id, Models.WebhooksDeliveriesListParams? query = null, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<IReadOnlyList<Models.WebhookDelivery>>(ApiOperations.WebhooksDeliveriesList, [("id", id)], query?.ToQuery(), null, false, options, cancellationToken);
+}
+
+/// <summary>Operations under <c>sandbox</c>.</summary>
+public sealed class SandboxResource
+{
+    private readonly ClickAmbassadorClient _client;
+
+    internal SandboxResource(ClickAmbassadorClient client)
+    {
+        _client = client;
+        Creators = new SandboxCreatorsResource(client);
+        Drafts = new SandboxDraftsResource(client);
+        Publications = new SandboxPublicationsResource(client);
+    }
+
+    /// <summary>Operations under <c>sandbox.creators</c>.</summary>
+    public SandboxCreatorsResource Creators { get; }
+
+    /// <summary>Operations under <c>sandbox.drafts</c>.</summary>
+    public SandboxDraftsResource Drafts { get; }
+
+    /// <summary>Operations under <c>sandbox.publications</c>.</summary>
+    public SandboxPublicationsResource Publications { get; }
+
+    /// <summary>A test creator joins a campaign.</summary>
+    /// <remarks>Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. What creator.campaigns.join does for a real creator: joins an open campaign, applies to one that takes applications (answer it with participations.approve), or accepts the invitation you sent it (invitations.create with its id) on an invite-only one. Eligibility is enforced. In an ambassador campaign the participation carries the creator's `referralCode` and `referralUrl`: report customers for it with conversions.report. Operation sandbox.join: POST /api/v1/sandbox/join. Needs: organization token, scope campaigns:write.</remarks>
+    public Task<Models.Participation> JoinAsync(Models.SandboxJoinBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.Participation>(ApiOperations.SandboxJoin, [], null, body, false, options, cancellationToken);
+}
+
+/// <summary>Operations under <c>sandbox.creators</c>.</summary>
+public sealed class SandboxCreatorsResource
+{
+    private readonly ClickAmbassadorClient _client;
+
+    internal SandboxCreatorsResource(ClickAmbassadorClient client)
+    {
+        _client = client;
+    }
+
+    /// <summary>The sandbox organization's test creators.</summary>
+    /// <remarks>Test creators with their account on each platform. Empty outside a sandbox organization. Reads only. Operation sandbox.creators.list: GET /api/v1/sandbox/creators. Needs: organization token, scope campaigns:read.</remarks>
+    public Task<IReadOnlyList<Models.TestCreator>> ListAsync(RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<IReadOnlyList<Models.TestCreator>>(ApiOperations.SandboxCreatorsList, [], null, null, false, options, cancellationToken);
+
+    /// <summary>Make a test creator.</summary>
+    /// <remarks>Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. A creator that exists only in this sandbox: no login, hidden from every directory and search, never paid. It has a verified account on each platform asked for (all five when `accounts` is absent), so eligibility rules about platforms, followers and country can be tried from both sides. 50 at most. Operation sandbox.creators.create: POST /api/v1/sandbox/creators. Needs: organization token, scope campaigns:write.</remarks>
+    public Task<Models.TestCreator> CreateAsync(Models.SandboxCreatorsCreateBody? body = null, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.TestCreator>(ApiOperations.SandboxCreatorsCreate, [], null, body, false, options, cancellationToken);
+}
+
+/// <summary>Operations under <c>sandbox.drafts</c>.</summary>
+public sealed class SandboxDraftsResource
+{
+    private readonly ClickAmbassadorClient _client;
+
+    internal SandboxDraftsResource(ClickAmbassadorClient client)
+    {
+        _client = client;
+    }
+
+    /// <summary>A test creator sends a draft for approval.</summary>
+    /// <remarks>Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. What creator.drafts.submit does for a real creator, in a campaign whose `approval.content` is first_post or every_post. The draft is checked against the brief and waits in drafts.list for drafts.approve, drafts.request_changes or drafts.reject. Operation sandbox.drafts.submit: POST /api/v1/sandbox/drafts. Needs: organization token, scope campaigns:write.</remarks>
+    public Task<Models.ContentDraft> SubmitAsync(Models.SandboxDraftsSubmitBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.ContentDraft>(ApiOperations.SandboxDraftsSubmit, [], null, body, false, options, cancellationToken);
+}
+
+/// <summary>Operations under <c>sandbox.publications</c>.</summary>
+public sealed class SandboxPublicationsResource
+{
+    private readonly ClickAmbassadorClient _client;
+
+    internal SandboxPublicationsResource(ClickAmbassadorClient client)
+    {
+        _client = client;
+    }
+
+    /// <summary>A test creator posts a clip with a number of views.</summary>
+    /// <remarks>Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. What creator.publications.submit does for a real creator, with a made-up address on the platform, followed by a view count as the platform would report it: the clip is verified and its earnings are computed from the campaign's terms (rates, thresholds, caps, limits, budget), in test money. Where the campaign asks for an approved draft, pass its `draftId`. Change the views later with sandbox.publications.set_views. Operation sandbox.publications.submit: POST /api/v1/sandbox/publications. Needs: organization token, scope campaigns:write.</remarks>
+    public Task<Models.Publication> SubmitAsync(Models.SandboxPublicationsSubmitBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.Publication>(ApiOperations.SandboxPublicationsSubmit, [], null, body, false, options, cancellationToken);
+
+    /// <summary>Set what the platform reports for a sandbox clip.</summary>
+    /// <remarks>Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. The clip's total views as of now, settled as a real metrics sync is: more views earn more, within the campaign's terms. `removed: true` takes the post down, which withdraws its earnings when the campaign's `keepUpDays` has not passed. Operation sandbox.publications.set_views: POST /api/v1/sandbox/publications/{id}/views. Needs: organization token, scope campaigns:write.</remarks>
+    public Task<Models.Publication> SetViewsAsync(string id, Models.SandboxPublicationsSetViewsBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.Publication>(ApiOperations.SandboxPublicationsSetViews, [("id", id)], null, body, false, options, cancellationToken);
 }
 
 /// <summary>Operations under <c>assets</c>.</summary>
@@ -2585,6 +2727,7 @@ public sealed partial class ClickAmbassadorClient
         Conversions = new ConversionsResource(this);
         Earnings = new EarningsResource(this);
         Payouts = new PayoutsResource(this);
+        Invoices = new InvoicesResource(this);
         Disputes = new DisputesResource(this);
         Analytics = new AnalyticsResource(this);
         Creators = new CreatorsResource(this);
@@ -2593,6 +2736,7 @@ public sealed partial class ClickAmbassadorClient
         SavedSearches = new SavedSearchesResource(this);
         Rules = new RulesResource(this);
         Webhooks = new WebhooksResource(this);
+        Sandbox = new SandboxResource(this);
         Assets = new AssetsResource(this);
         Conversations = new ConversationsResource(this);
         Messages = new MessagesResource(this);
@@ -2655,6 +2799,9 @@ public sealed partial class ClickAmbassadorClient
     /// <summary>Operations under <c>payouts</c>.</summary>
     public PayoutsResource Payouts { get; private set; } = null!;
 
+    /// <summary>Operations under <c>invoices</c>.</summary>
+    public InvoicesResource Invoices { get; private set; } = null!;
+
     /// <summary>Operations under <c>disputes</c>.</summary>
     public DisputesResource Disputes { get; private set; } = null!;
 
@@ -2678,6 +2825,9 @@ public sealed partial class ClickAmbassadorClient
 
     /// <summary>Operations under <c>webhooks</c>.</summary>
     public WebhooksResource Webhooks { get; private set; } = null!;
+
+    /// <summary>Operations under <c>sandbox</c>.</summary>
+    public SandboxResource Sandbox { get; private set; } = null!;
 
     /// <summary>Operations under <c>assets</c>.</summary>
     public AssetsResource Assets { get; private set; } = null!;
