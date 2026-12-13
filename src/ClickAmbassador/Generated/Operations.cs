@@ -33,7 +33,7 @@ public static class ApiOperations
     public static readonly Operation CampaignsList = new("campaigns.list", "GET", "/api/v1/campaigns", "business", ["campaigns:read"], false, true, false, false, false, false, PaginationStyle.Offset);
 
     /// <summary><c>campaigns.create</c>: Create a draft campaign.</summary>
-    public static readonly Operation CampaignsCreate = new("campaigns.create", "POST", "/api/v1/campaigns", "business", ["campaigns:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation CampaignsCreate = new("campaigns.create", "POST", "/api/v1/campaigns", "business", ["campaigns:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>campaigns.get</c>: Get a campaign with its budget and participant counts.</summary>
     public static readonly Operation CampaignsGet = new("campaigns.get", "GET", "/api/v1/campaigns/{id}", "business", ["campaigns:read"], false, true, false, false, false, false, PaginationStyle.None);
@@ -124,6 +124,21 @@ public static class ApiOperations
 
     /// <summary><c>invitations.resend</c>: Send an invitation again.</summary>
     public static readonly Operation InvitationsResend = new("invitations.resend", "POST", "/api/v1/invitations/{id}/resend", "business", ["invitations:write"], true, false, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>drafts.list</c>: The drafts creators sent for review before posting.</summary>
+    public static readonly Operation DraftsList = new("drafts.list", "GET", "/api/v1/drafts", "business", ["publications:read"], false, true, false, false, false, false, PaginationStyle.Offset);
+
+    /// <summary><c>drafts.get</c>: One draft with every version and answer.</summary>
+    public static readonly Operation DraftsGet = new("drafts.get", "GET", "/api/v1/drafts/{id}", "business", ["publications:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>drafts.approve</c>: Approve a draft for posting.</summary>
+    public static readonly Operation DraftsApprove = new("drafts.approve", "POST", "/api/v1/drafts/{id}/approve", "business", ["publications:write"], true, false, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>drafts.request_changes</c>: Ask the creator to change a draft.</summary>
+    public static readonly Operation DraftsRequestChanges = new("drafts.request_changes", "POST", "/api/v1/drafts/{id}/request-changes", "business", ["publications:write"], true, false, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>drafts.reject</c>: Reject a draft.</summary>
+    public static readonly Operation DraftsReject = new("drafts.reject", "POST", "/api/v1/drafts/{id}/reject", "business", ["publications:write"], true, false, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>publications.list</c>: List the publications submitted to a clipping campaign.</summary>
     public static readonly Operation PublicationsList = new("publications.list", "GET", "/api/v1/publications", "business", ["publications:read"], false, true, false, false, false, false, PaginationStyle.Offset);
@@ -242,11 +257,23 @@ public static class ApiOperations
     /// <summary><c>rules.delete</c>: Delete an automation rule.</summary>
     public static readonly Operation RulesDelete = new("rules.delete", "DELETE", "/api/v1/rules/{id}", "business", ["campaigns:write"], true, true, true, false, false, false, PaginationStyle.None);
 
+    /// <summary><c>webhooks.list</c>: The addresses the organization's events are sent to.</summary>
+    public static readonly Operation WebhooksList = new("webhooks.list", "GET", "/api/v1/webhooks", "business", ["organization:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>webhooks.create</c>: Send the organization's events to an address.</summary>
+    public static readonly Operation WebhooksCreate = new("webhooks.create", "POST", "/api/v1/webhooks", "business", ["organization:write"], true, false, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>webhooks.delete</c>: Stop sending events to an address.</summary>
+    public static readonly Operation WebhooksDelete = new("webhooks.delete", "DELETE", "/api/v1/webhooks/{id}", "business", ["organization:write"], true, true, true, false, false, false, PaginationStyle.None);
+
     /// <summary><c>assets.list</c>: The content library and campaign assets.</summary>
     public static readonly Operation AssetsList = new("assets.list", "GET", "/api/v1/assets", "business", ["content:read"], false, true, false, false, false, false, PaginationStyle.Offset);
 
     /// <summary><c>assets.create</c>: Add an asset by its address.</summary>
     public static readonly Operation AssetsCreate = new("assets.create", "POST", "/api/v1/assets", "business", ["content:write"], true, false, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>assets.upload_url</c>: Get an address to upload a file to.</summary>
+    public static readonly Operation AssetsUploadUrl = new("assets.upload_url", "POST", "/api/v1/assets/upload-url", "business", ["content:write"], true, false, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>assets.update</c>: Edit an asset.</summary>
     public static readonly Operation AssetsUpdate = new("assets.update", "PATCH", "/api/v1/assets/{id}", "business", ["content:write"], true, true, false, false, false, false, PaginationStyle.None);
@@ -470,6 +497,21 @@ public static class ApiOperations
     /// <summary><c>referral_links.get</c>: One referral link with its conversions and daily clicks.</summary>
     public static readonly Operation ReferralLinksGet = new("referral_links.get", "GET", "/api/v1/creator/referral-links/{participationId}", "creator", ["applications:read"], false, true, false, false, false, false, PaginationStyle.None);
 
+    /// <summary><c>creator.drafts.list</c>: The creator's drafts and what the business answered.</summary>
+    public static readonly Operation CreatorDraftsList = new("creator.drafts.list", "GET", "/api/v1/creator/drafts", "creator", ["content:read"], false, true, false, false, false, false, PaginationStyle.Offset);
+
+    /// <summary><c>creator.drafts.submit</c>: Send a draft for approval before posting.</summary>
+    public static readonly Operation CreatorDraftsSubmit = new("creator.drafts.submit", "POST", "/api/v1/creator/drafts", "creator", ["content:write"], true, false, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>creator.drafts.get</c>: One draft with every version and answer.</summary>
+    public static readonly Operation CreatorDraftsGet = new("creator.drafts.get", "GET", "/api/v1/creator/drafts/{id}", "creator", ["content:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>creator.drafts.revise</c>: Answer a change request with a new version.</summary>
+    public static readonly Operation CreatorDraftsRevise = new("creator.drafts.revise", "POST", "/api/v1/creator/drafts/{id}/revise", "creator", ["content:write"], true, false, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>creator.uploads.create</c>: Get an address to upload a file to.</summary>
+    public static readonly Operation CreatorUploadsCreate = new("creator.uploads.create", "POST", "/api/v1/creator/uploads", "creator", ["content:write"], true, false, false, false, false, false, PaginationStyle.None);
+
     /// <summary><c>creator.publications.list</c>: The creator's submitted publications with their views.</summary>
     public static readonly Operation CreatorPublicationsList = new("creator.publications.list", "GET", "/api/v1/creator/publications", "creator", ["content:read"], false, true, false, false, false, false, PaginationStyle.Offset);
 
@@ -674,6 +716,11 @@ public static class ApiOperations
         InvitationsCreate,
         InvitationsRevoke,
         InvitationsResend,
+        DraftsList,
+        DraftsGet,
+        DraftsApprove,
+        DraftsRequestChanges,
+        DraftsReject,
         PublicationsList,
         PublicationsReview,
         PublicationsGet,
@@ -713,8 +760,12 @@ public static class ApiOperations
         RulesCreate,
         RulesUpdate,
         RulesDelete,
+        WebhooksList,
+        WebhooksCreate,
+        WebhooksDelete,
         AssetsList,
         AssetsCreate,
+        AssetsUploadUrl,
         AssetsUpdate,
         AssetsDelete,
         ConversationsList,
@@ -789,6 +840,11 @@ public static class ApiOperations
         CreatorInvitationsAccept,
         ReferralLinksList,
         ReferralLinksGet,
+        CreatorDraftsList,
+        CreatorDraftsSubmit,
+        CreatorDraftsGet,
+        CreatorDraftsRevise,
+        CreatorUploadsCreate,
         CreatorPublicationsList,
         CreatorPublicationsSubmit,
         CreatorPublicationsGet,
