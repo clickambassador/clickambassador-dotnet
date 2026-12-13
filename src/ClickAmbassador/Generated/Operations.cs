@@ -140,7 +140,10 @@ public static class ApiOperations
     /// <summary><c>drafts.reject</c>: Reject a draft.</summary>
     public static readonly Operation DraftsReject = new("drafts.reject", "POST", "/api/v1/drafts/{id}/reject", "business", ["publications:write"], true, false, false, false, false, false, PaginationStyle.None);
 
-    /// <summary><c>publications.list</c>: List the publications submitted to a clipping campaign.</summary>
+    /// <summary><c>drafts.bulk_review</c>: Give several drafts the same answer.</summary>
+    public static readonly Operation DraftsBulkReview = new("drafts.bulk_review", "POST", "/api/v1/drafts/bulk-review", "business", ["publications:write"], true, false, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>publications.list</c>: List the clips creators posted: one campaign's, or the organization's whole library.</summary>
     public static readonly Operation PublicationsList = new("publications.list", "GET", "/api/v1/publications", "business", ["publications:read"], false, true, false, false, false, false, PaginationStyle.Offset);
 
     /// <summary><c>publications.review</c>: Approve, reject, flag or send back a publication.</summary>
@@ -175,6 +178,9 @@ public static class ApiOperations
 
     /// <summary><c>campaigns.refund</c>: Return a finished campaign's unspent budget to the business.</summary>
     public static readonly Operation CampaignsRefund = new("campaigns.refund", "POST", "/api/v1/campaigns/{id}/refund", "business", ["finance:write", "money:write"], true, false, false, true, false, false, PaginationStyle.None);
+
+    /// <summary><c>invoices.list</c>: The organization's invoices and its credit.</summary>
+    public static readonly Operation InvoicesList = new("invoices.list", "GET", "/api/v1/invoices", "business", ["finance:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>disputes.list</c>: Disputes that involve the organization.</summary>
     public static readonly Operation DisputesList = new("disputes.list", "GET", "/api/v1/disputes", "business", ["finance:read"], false, true, false, false, false, false, PaginationStyle.Offset);
@@ -263,8 +269,38 @@ public static class ApiOperations
     /// <summary><c>webhooks.create</c>: Send the organization's events to an address.</summary>
     public static readonly Operation WebhooksCreate = new("webhooks.create", "POST", "/api/v1/webhooks", "business", ["organization:write"], true, false, false, false, false, false, PaginationStyle.None);
 
+    /// <summary><c>webhooks.update</c>: Change, pause or resume a webhook address.</summary>
+    public static readonly Operation WebhooksUpdate = new("webhooks.update", "PATCH", "/api/v1/webhooks/{id}", "business", ["organization:write"], true, false, false, false, false, false, PaginationStyle.None);
+
     /// <summary><c>webhooks.delete</c>: Stop sending events to an address.</summary>
     public static readonly Operation WebhooksDelete = new("webhooks.delete", "DELETE", "/api/v1/webhooks/{id}", "business", ["organization:write"], true, true, true, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>webhooks.rotate_secret</c>: Replace a webhook address's signing secret.</summary>
+    public static readonly Operation WebhooksRotateSecret = new("webhooks.rotate_secret", "POST", "/api/v1/webhooks/{id}/rotate-secret", "business", ["organization:write"], true, false, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>webhooks.test</c>: Send a test event to a webhook address.</summary>
+    public static readonly Operation WebhooksTest = new("webhooks.test", "POST", "/api/v1/webhooks/{id}/test", "business", ["organization:write"], true, false, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>webhooks.deliveries.list</c>: What was sent to a webhook address and what came back.</summary>
+    public static readonly Operation WebhooksDeliveriesList = new("webhooks.deliveries.list", "GET", "/api/v1/webhooks/{id}/deliveries", "business", ["organization:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>sandbox.creators.list</c>: The sandbox organization's test creators.</summary>
+    public static readonly Operation SandboxCreatorsList = new("sandbox.creators.list", "GET", "/api/v1/sandbox/creators", "business", ["campaigns:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>sandbox.creators.create</c>: Make a test creator.</summary>
+    public static readonly Operation SandboxCreatorsCreate = new("sandbox.creators.create", "POST", "/api/v1/sandbox/creators", "business", ["campaigns:write"], true, false, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>sandbox.join</c>: A test creator joins a campaign.</summary>
+    public static readonly Operation SandboxJoin = new("sandbox.join", "POST", "/api/v1/sandbox/join", "business", ["campaigns:write"], true, false, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>sandbox.drafts.submit</c>: A test creator sends a draft for approval.</summary>
+    public static readonly Operation SandboxDraftsSubmit = new("sandbox.drafts.submit", "POST", "/api/v1/sandbox/drafts", "business", ["campaigns:write"], true, false, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>sandbox.publications.submit</c>: A test creator posts a clip with a number of views.</summary>
+    public static readonly Operation SandboxPublicationsSubmit = new("sandbox.publications.submit", "POST", "/api/v1/sandbox/publications", "business", ["campaigns:write"], true, false, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>sandbox.publications.set_views</c>: Set what the platform reports for a sandbox clip.</summary>
+    public static readonly Operation SandboxPublicationsSetViews = new("sandbox.publications.set_views", "POST", "/api/v1/sandbox/publications/{id}/views", "business", ["campaigns:write"], true, false, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>assets.list</c>: The content library and campaign assets.</summary>
     public static readonly Operation AssetsList = new("assets.list", "GET", "/api/v1/assets", "business", ["content:read"], false, true, false, false, false, false, PaginationStyle.Offset);
@@ -721,6 +757,7 @@ public static class ApiOperations
         DraftsApprove,
         DraftsRequestChanges,
         DraftsReject,
+        DraftsBulkReview,
         PublicationsList,
         PublicationsReview,
         PublicationsGet,
@@ -733,6 +770,7 @@ public static class ApiOperations
         CampaignsBudgetGet,
         CampaignsFund,
         CampaignsRefund,
+        InvoicesList,
         DisputesList,
         DisputesOpen,
         DisputesGet,
@@ -762,7 +800,17 @@ public static class ApiOperations
         RulesDelete,
         WebhooksList,
         WebhooksCreate,
+        WebhooksUpdate,
         WebhooksDelete,
+        WebhooksRotateSecret,
+        WebhooksTest,
+        WebhooksDeliveriesList,
+        SandboxCreatorsList,
+        SandboxCreatorsCreate,
+        SandboxJoin,
+        SandboxDraftsSubmit,
+        SandboxPublicationsSubmit,
+        SandboxPublicationsSetViews,
         AssetsList,
         AssetsCreate,
         AssetsUploadUrl,
