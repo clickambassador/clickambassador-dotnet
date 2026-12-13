@@ -21,6 +21,27 @@ public sealed class MeResource
         _client.SendDataAsync<Models.Me>(ApiOperations.MeGet, [], null, null, false, options, cancellationToken);
 }
 
+/// <summary>Operations under <c>organizations</c>.</summary>
+public sealed class OrganizationsResource
+{
+    private readonly ClickAmbassadorClient _client;
+
+    internal OrganizationsResource(ClickAmbassadorClient client)
+    {
+        _client = client;
+    }
+
+    /// <summary>The organizations an account token can act in.</summary>
+    /// <remarks>Account tokens only. Every organization the token's user belongs to, with their role there. Send an organization's `id` as the header `X-Organization-Id` to call business operations inside it. Operation organizations.list: GET /api/v1/organizations. Needs: any token.</remarks>
+    public Task<IReadOnlyList<Models.AccountOrganization>> ListAsync(RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<IReadOnlyList<Models.AccountOrganization>>(ApiOperations.OrganizationsList, [], null, null, false, options, cancellationToken);
+
+    /// <summary>Create an organization with its first brand.</summary>
+    /// <remarks>Account tokens only. Creates a company with the token's user as owner and its first brand, as the dashboard's onboarding does. Then send the new `id` as `X-Organization-Id` to set it up: organization.update, organization.page.update, brands, campaigns. Free. Send an Idempotency-Key so a retry does not create a second one. Operation organizations.create: POST /api/v1/organizations. Needs: any token, scope organizations:write.</remarks>
+    public Task<Models.AccountOrganization> CreateAsync(Models.OrganizationsCreateBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.AccountOrganization>(ApiOperations.OrganizationsCreate, [], null, body, false, options, cancellationToken);
+}
+
 /// <summary>Operations under <c>tokens</c>.</summary>
 public sealed class TokensResource
 {
@@ -349,7 +370,7 @@ public sealed class ParticipationsTermsResource
     }
 
     /// <summary>Agree different pay with one creator, or put them back on the campaign's terms.</summary>
-    /// <remarks>Replaces the campaign's money terms for one participant. Clipping: any of cpmCents, tiers, maxPayoutPerPublicationCents, maxPayoutPerCreatorCents, publicationBonusCents. Ambassador: `model`, a full commission model. Send `terms: null` to return the creator to the campaign's terms. Applies to what is earned from now on, charged to the campaign budget at the new rate. Operation participations.terms.set: PUT /api/v1/participations/{id}/terms. Needs: organization token, scope participations:write.</remarks>
+    /// <remarks>Replaces the campaign's money terms for one participant. Clipping: any of cpmCents, tiers, maxPayoutPerPublicationCents, maxPayoutPerCreatorCents, publicationBonusCents. Ambassador: `model`, a full commission model. Send `terms: null` to return the creator to the campaign's terms. Applies to what is earned from now on, charged to the campaign budget at the new rate. Operation participations.terms.set: PUT /api/v1/participations/{id}/terms. Needs: organization token, scope participations:write, scope money:write. Moves money: also needs money:write and counts against the token's daily cap.</remarks>
     public Task<Models.Participation> SetAsync(string id, Models.ParticipationsTermsSetBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         _client.SendDataAsync<Models.Participation>(ApiOperations.ParticipationsTermsSet, [("id", id)], null, body, false, options, cancellationToken);
 }
@@ -431,7 +452,7 @@ public sealed class PublicationsResource
         Paginator.AllAsync<Models.PublicationsListResponse, Models.PublicationWithCreator>(_client, ApiOperations.PublicationsList, [], query.ToQuery(), options, cancellationToken);
 
     /// <summary>Approve, reject, flag or send back a publication.</summary>
-    /// <remarks>Decides on a submitted clip. `approve` verifies it, so its views earn from the campaign budget; `reject` ends it; `request_changes` sends it back to the creator; `flag` raises it for a fraud check. Every decision except `approve` needs a note the creator can read. Operation publications.review: POST /api/v1/publications/{id}/review. Needs: organization token, scope publications:write.</remarks>
+    /// <remarks>Decides on a submitted clip. `approve` verifies it, so its views earn from the campaign budget; `reject` ends it; `request_changes` sends it back to the creator; `flag` raises it for a fraud check. Every decision except `approve` needs a note the creator can read. What an approval credits at once counts against the token's daily cap; passing it undoes the call. Operation publications.review: POST /api/v1/publications/{id}/review. Needs: organization token, scope publications:write, scope money:write. Moves money: also needs money:write and counts against the token's daily cap.</remarks>
     public Task<Models.Publication> ReviewAsync(string id, Models.PublicationsReviewBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         _client.SendDataAsync<Models.Publication>(ApiOperations.PublicationsReview, [("id", id)], null, body, false, options, cancellationToken);
 
@@ -452,7 +473,7 @@ public sealed class PublicationsMetricsResource
     }
 
     /// <summary>Record a publication's view count by hand.</summary>
-    /// <remarks>For a clip whose platform cannot be synced: stores the view count a reviewer read off the post as a manual snapshot and settles the clip, so views above what was already paid earn from the campaign budget at the campaign's rate. Returns what was credited now and the clip's total. Operation publications.metrics.record: POST /api/v1/publications/{id}/metrics. Needs: organization token, scope publications:write.</remarks>
+    /// <remarks>For a clip whose platform cannot be synced: stores the view count a reviewer read off the post as a manual snapshot and settles the clip, so views above what was already paid earn from the campaign budget at the campaign's rate. Returns what was credited now and the clip's total. What is credited counts against the token's daily cap; passing it undoes the call. Operation publications.metrics.record: POST /api/v1/publications/{id}/metrics. Needs: organization token, scope publications:write, scope money:write. Moves money: also needs money:write and counts against the token's daily cap.</remarks>
     public Task<Models.PublicationsMetricsRecordResponse> RecordAsync(string id, Models.PublicationsMetricsRecordBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         _client.SendDataAsync<Models.PublicationsMetricsRecordResponse>(ApiOperations.PublicationsMetricsRecord, [("id", id)], null, body, false, options, cancellationToken);
 }
@@ -482,7 +503,7 @@ public sealed class ConversionsResource
         Paginator.AllAsync<Models.ConversionsListResponse, Models.AmbassadorPerformance>(_client, ApiOperations.ConversionsList, [], query.ToQuery(), options, cancellationToken);
 
     /// <summary>Report a customer event for attribution.</summary>
-    /// <remarks>Report a customer event (lead, signup, purchase, renewal, refund). Name the creator once per customer with creatorCode or clickId; later events need only externalCustomerId. The bearer is an organization token or key, or the campaign's conversion secret (cas_...), which is how a program on another platform reports. The answer is { data: { attributed } }; false means no creator referred the customer. An attributed event creates the creator's commission, charged to the campaign; repeating an eventId changes nothing. Operation conversions.report: POST /api/v1/conversions. Needs: organization token, scope conversions:write.</remarks>
+    /// <remarks>Report a customer event (lead, signup, purchase, renewal, refund). Name the creator once per customer with creatorCode or clickId; later events need only externalCustomerId. The bearer is an organization token or key, or the campaign's conversion secret (cas_...), which is how a program on another platform reports. The answer is { data: { attributed } }; false means no creator referred the customer. An attributed event creates the creator's commission, charged to the campaign; repeating an eventId changes nothing. With a token or key the commission counts against its daily cap, and passing it undoes the call. Operation conversions.report: POST /api/v1/conversions. Needs: organization token, scope conversions:write, scope money:write. Moves money: also needs money:write and counts against the token's daily cap.</remarks>
     public Task<Models.ConversionsReportResponse> ReportAsync(Models.ConversionsReportBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         _client.SendDataAsync<Models.ConversionsReportResponse>(ApiOperations.ConversionsReport, [], null, body, false, options, cancellationToken);
 }
@@ -857,7 +878,7 @@ public sealed class RulesResource
         _client.SendDataAsync<IReadOnlyList<Models.AutomationRule>>(ApiOperations.RulesList, [], query.ToQuery(), null, false, options, cancellationToken);
 
     /// <summary>Add an automation rule to a campaign.</summary>
-    /// <remarks>Adds a rule that runs from now on. `auto_approve` accepts applicants as they apply, with the creating member's permissions. `view_milestone` pays `bonusCents` from the campaign budget each time a verified publication reaches `views`, once per publication: that is a standing commitment of money. The other triggers only notify. View-based triggers are for clipping campaigns. Operation rules.create: POST /api/v1/rules. Needs: organization token, scope campaigns:write.</remarks>
+    /// <remarks>Adds a rule that runs from now on. `auto_approve` accepts applicants as they apply, with the creating member's permissions. `view_milestone` pays `bonusCents` from the campaign budget each time a verified publication reaches `views`, once per publication: that is a standing commitment of money, so creating or changing such a rule needs the scope `money:write` and `bonusCents` within the token's daily cap. The other triggers only notify. View-based triggers are for clipping campaigns. Operation rules.create: POST /api/v1/rules. Needs: organization token, scope campaigns:write.</remarks>
     public Task<Models.AutomationRule> CreateAsync(Models.RulesCreateBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         _client.SendDataAsync<Models.AutomationRule>(ApiOperations.RulesCreate, [], null, body, false, options, cancellationToken);
 
@@ -2178,7 +2199,7 @@ public sealed class PayoutProfileResource
         _client.SendDataAsync<Models.CreatorPayoutProfile?>(ApiOperations.PayoutProfileGet, [], null, null, false, options, cancellationToken);
 
     /// <summary>Set how the creator is paid.</summary>
-    /// <remarks>Creates or replaces the payout method: where the creator's money goes from now on, so use it only on the creator's explicit instruction. `details` carries what the method needs (see payout_methods.list); Stripe methods take none and need the account from payout_account.onboarding.start. Currency, minimum and schedule keep their value when left out. A method the platform cannot pay right now is refused. Operation payout_profile.update: PUT /api/v1/creator/payout-profile. Needs: creator token, scope payouts:write.</remarks>
+    /// <remarks>Creates or replaces the payout method: where the creator's money goes from now on, so use it only on the creator's explicit instruction. `details` carries what the method needs (see payout_methods.list); Stripe methods take none and need the account from payout_account.onboarding.start. Currency, minimum and schedule keep their value when left out. A method the platform cannot pay right now is refused. Operation payout_profile.update: PUT /api/v1/creator/payout-profile. Needs: creator token, scope payouts:write, scope money:write. Moves money: also needs money:write and counts against the token's daily cap.</remarks>
     public Task<Models.CreatorPayoutProfile> UpdateAsync(Models.PayoutProfileUpdateBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         _client.SendDataAsync<Models.CreatorPayoutProfile>(ApiOperations.PayoutProfileUpdate, [], null, body, false, options, cancellationToken);
 }
@@ -2421,6 +2442,7 @@ public sealed partial class ClickAmbassadorClient
     private void InitResources()
     {
         Me = new MeResource(this);
+        Organizations = new OrganizationsResource(this);
         Tokens = new TokensResource(this);
         Operations = new OperationsResource(this);
         Campaigns = new CampaignsResource(this);
@@ -2465,6 +2487,9 @@ public sealed partial class ClickAmbassadorClient
 
     /// <summary>Operations under <c>me</c>.</summary>
     public MeResource Me { get; private set; } = null!;
+
+    /// <summary>Operations under <c>organizations</c>.</summary>
+    public OrganizationsResource Organizations { get; private set; } = null!;
 
     /// <summary>Operations under <c>tokens</c>.</summary>
     public TokensResource Tokens { get; private set; } = null!;

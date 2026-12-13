@@ -388,6 +388,16 @@
     "logoUrl": "https://example.com/x",
     "website": "https://example.com/x"
    },
+   "organizations.create": {
+    "brandName": "text",
+    "contactEmail": "someone@example.com",
+    "country": "text",
+    "description": "text",
+    "industry": "text",
+    "logoUrl": "https://example.com/x",
+    "name": "text",
+    "website": "https://example.com/x"
+   },
    "packages.create": {
     "active": true,
     "description": "text",
@@ -2374,6 +2384,7 @@
       "createdAt": "2026-01-02T03:04:05.000Z",
       "href": "text",
       "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+      "orgId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
       "readAt": "2026-01-02T03:04:05.000Z",
       "title": "text",
       "type": "text"
@@ -3967,6 +3978,54 @@
      "verifiedAt": "2026-01-02T03:04:05.000Z",
      "website": "text"
     }
+   },
+   "organizations.create": {
+    "data": {
+     "accentColor": "text",
+     "contactEmail": "text",
+     "country": "text",
+     "coverUrl": "text",
+     "createdAt": "2026-01-02T03:04:05.000Z",
+     "description": "text",
+     "featuredCampaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "industry": "text",
+     "kind": "business",
+     "logoUrl": "text",
+     "name": "text",
+     "platformFeeBps": 12345,
+     "role": "owner",
+     "slug": "text",
+     "suspendedAt": "2026-01-02T03:04:05.000Z",
+     "tagline": "text",
+     "verifiedAt": "2026-01-02T03:04:05.000Z",
+     "website": "text"
+    }
+   },
+   "organizations.list": {
+    "data": [
+     {
+      "accentColor": "text",
+      "contactEmail": "text",
+      "country": "text",
+      "coverUrl": "text",
+      "createdAt": "2026-01-02T03:04:05.000Z",
+      "description": "text",
+      "featuredCampaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+      "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+      "industry": "text",
+      "kind": "business",
+      "logoUrl": "text",
+      "name": "text",
+      "platformFeeBps": 12345,
+      "role": "owner",
+      "slug": "text",
+      "suspendedAt": "2026-01-02T03:04:05.000Z",
+      "tagline": "text",
+      "verifiedAt": "2026-01-02T03:04:05.000Z",
+      "website": "text"
+     }
+    ]
    },
    "packages.create": {
     "data": {
@@ -5862,6 +5921,9 @@
    "organization.campaign_defaults.update": {},
    "organization.page.update": {},
    "organization.update": {},
+   "organizations.create": {
+    "name": "text"
+   },
    "packages.create": {
     "description": "text",
     "tiers": [],
@@ -7787,6 +7849,32 @@
      "verifiedAt": null,
      "website": null
     }
+   },
+   "organizations.create": {
+    "data": {
+     "accentColor": null,
+     "contactEmail": null,
+     "country": null,
+     "coverUrl": null,
+     "createdAt": "2026-01-02T03:04:05.000Z",
+     "description": null,
+     "featuredCampaignId": null,
+     "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "industry": null,
+     "kind": "business",
+     "logoUrl": null,
+     "name": "text",
+     "platformFeeBps": null,
+     "role": "owner",
+     "slug": "text",
+     "suspendedAt": null,
+     "tagline": null,
+     "verifiedAt": null,
+     "website": null
+    }
+   },
+   "organizations.list": {
+    "data": []
    },
    "packages.create": {
     "data": {

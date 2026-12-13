@@ -11,6 +11,12 @@ public static class ApiOperations
     /// <summary><c>me.get</c>: Who this token is and what it may do.</summary>
     public static readonly Operation MeGet = new("me.get", "GET", "/api/v1/me", "any", [], false, true, false, false, false, false, PaginationStyle.None);
 
+    /// <summary><c>organizations.list</c>: The organizations an account token can act in.</summary>
+    public static readonly Operation OrganizationsList = new("organizations.list", "GET", "/api/v1/organizations", "any", [], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>organizations.create</c>: Create an organization with its first brand.</summary>
+    public static readonly Operation OrganizationsCreate = new("organizations.create", "POST", "/api/v1/organizations", "any", ["organizations:write"], true, false, false, false, false, false, PaginationStyle.None);
+
     /// <summary><c>tokens.list</c>: List API tokens.</summary>
     public static readonly Operation TokensList = new("tokens.list", "GET", "/api/v1/tokens", "any", ["tokens:read"], false, true, false, false, false, false, PaginationStyle.None);
 
@@ -102,7 +108,7 @@ public static class ApiOperations
     public static readonly Operation ParticipationsTagsSet = new("participations.tags.set", "PUT", "/api/v1/participations/{id}/tags", "business", ["participations:write"], true, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>participations.terms.set</c>: Agree different pay with one creator, or put them back on the campaign's terms.</summary>
-    public static readonly Operation ParticipationsTermsSet = new("participations.terms.set", "PUT", "/api/v1/participations/{id}/terms", "business", ["participations:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation ParticipationsTermsSet = new("participations.terms.set", "PUT", "/api/v1/participations/{id}/terms", "business", ["participations:write", "money:write"], true, true, false, true, false, false, PaginationStyle.None);
 
     /// <summary><c>participations.activity_bonus.pay</c>: Pay a hybrid campaign's fixed activity amount to a creator.</summary>
     public static readonly Operation ParticipationsActivityBonusPay = new("participations.activity_bonus.pay", "POST", "/api/v1/participations/{id}/activity-bonus", "business", ["participations:write", "money:write"], true, true, false, true, false, false, PaginationStyle.None);
@@ -123,19 +129,19 @@ public static class ApiOperations
     public static readonly Operation PublicationsList = new("publications.list", "GET", "/api/v1/publications", "business", ["publications:read"], false, true, false, false, false, false, PaginationStyle.Offset);
 
     /// <summary><c>publications.review</c>: Approve, reject, flag or send back a publication.</summary>
-    public static readonly Operation PublicationsReview = new("publications.review", "POST", "/api/v1/publications/{id}/review", "business", ["publications:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation PublicationsReview = new("publications.review", "POST", "/api/v1/publications/{id}/review", "business", ["publications:write", "money:write"], true, false, false, true, false, false, PaginationStyle.None);
 
     /// <summary><c>publications.get</c>: One publication with its view history.</summary>
     public static readonly Operation PublicationsGet = new("publications.get", "GET", "/api/v1/publications/{id}", "business", ["publications:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>publications.metrics.record</c>: Record a publication's view count by hand.</summary>
-    public static readonly Operation PublicationsMetricsRecord = new("publications.metrics.record", "POST", "/api/v1/publications/{id}/metrics", "business", ["publications:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation PublicationsMetricsRecord = new("publications.metrics.record", "POST", "/api/v1/publications/{id}/metrics", "business", ["publications:write", "money:write"], true, false, false, true, false, false, PaginationStyle.None);
 
     /// <summary><c>conversions.list</c>: Referral results of an ambassador campaign, per ambassador.</summary>
     public static readonly Operation ConversionsList = new("conversions.list", "GET", "/api/v1/conversions", "business", ["conversions:read"], false, true, false, false, false, false, PaginationStyle.Offset);
 
     /// <summary><c>conversions.report</c>: Report a customer event for attribution.</summary>
-    public static readonly Operation ConversionsReport = new("conversions.report", "POST", "/api/v1/conversions", "business", ["conversions:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation ConversionsReport = new("conversions.report", "POST", "/api/v1/conversions", "business", ["conversions:write", "money:write"], true, true, false, true, false, false, PaginationStyle.None);
 
     /// <summary><c>conversions.events.list</c>: The latest conversions of an ambassador campaign, one row per event.</summary>
     public static readonly Operation ConversionsEventsList = new("conversions.events.list", "GET", "/api/v1/conversions/events", "business", ["conversions:read"], false, true, false, false, false, false, PaginationStyle.Offset);
@@ -504,7 +510,7 @@ public static class ApiOperations
     public static readonly Operation PayoutProfileGet = new("payout_profile.get", "GET", "/api/v1/creator/payout-profile", "creator", ["payouts:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>payout_profile.update</c>: Set how the creator is paid.</summary>
-    public static readonly Operation PayoutProfileUpdate = new("payout_profile.update", "PUT", "/api/v1/creator/payout-profile", "creator", ["payouts:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation PayoutProfileUpdate = new("payout_profile.update", "PUT", "/api/v1/creator/payout-profile", "creator", ["payouts:write", "money:write"], true, true, false, true, false, false, PaginationStyle.None);
 
     /// <summary><c>tax_form.submit</c>: Submit the creator's tax form.</summary>
     public static readonly Operation TaxFormSubmit = new("tax_form.submit", "PUT", "/api/v1/creator/tax-form", "creator", ["payouts:write"], true, true, false, false, false, false, PaginationStyle.None);
@@ -630,6 +636,8 @@ public static class ApiOperations
     public static readonly IReadOnlyList<Operation> All =
     [
         MeGet,
+        OrganizationsList,
+        OrganizationsCreate,
         TokensList,
         TokensCreate,
         TokensRevoke,
