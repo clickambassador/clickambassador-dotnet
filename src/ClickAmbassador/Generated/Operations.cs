@@ -404,6 +404,12 @@ public static class ApiOperations
     /// <summary><c>organization.campaign_defaults.update</c>: Replace the organization's campaign defaults.</summary>
     public static readonly Operation OrganizationCampaignDefaultsUpdate = new("organization.campaign_defaults.update", "PUT", "/api/v1/organization/campaign-defaults", "business", ["organization:write"], true, true, false, false, false, false, PaginationStyle.None);
 
+    /// <summary><c>organization.ai_key.set</c>: Save the organization's own Anthropic API key.</summary>
+    public static readonly Operation OrganizationAiKeySet = new("organization.ai_key.set", "PUT", "/api/v1/organization/ai-key", "business", ["organization:write"], true, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>organization.ai_key.remove</c>: Remove the organization's Anthropic API key.</summary>
+    public static readonly Operation OrganizationAiKeyRemove = new("organization.ai_key.remove", "DELETE", "/api/v1/organization/ai-key", "business", ["organization:write"], true, true, true, false, false, false, PaginationStyle.None);
+
     /// <summary><c>brands.list</c>: The organization's brands.</summary>
     public static readonly Operation BrandsList = new("brands.list", "GET", "/api/v1/brands", "business", ["organization:read"], false, true, false, false, false, false, PaginationStyle.None);
 
@@ -559,6 +565,9 @@ public static class ApiOperations
 
     /// <summary><c>creator.publications.update</c>: Answer a change request with new evidence.</summary>
     public static readonly Operation CreatorPublicationsUpdate = new("creator.publications.update", "PATCH", "/api/v1/creator/publications/{id}", "creator", ["content:write"], true, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>creator.publications.ad_code.set</c>: Give the brand the ad code of a clip, or withdraw it.</summary>
+    public static readonly Operation CreatorPublicationsAdCodeSet = new("creator.publications.ad_code.set", "PUT", "/api/v1/creator/publications/{id}/ad-code", "creator", ["content:write"], true, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>creator.analytics.overview.get</c>: The creator's headline numbers.</summary>
     public static readonly Operation CreatorAnalyticsOverviewGet = new("creator.analytics.overview.get", "GET", "/api/v1/creator/analytics/overview", "creator", ["earnings:read"], false, true, false, false, false, false, PaginationStyle.None);
@@ -845,6 +854,8 @@ public static class ApiOperations
         OrganizationPageUpdate,
         OrganizationCampaignDefaultsGet,
         OrganizationCampaignDefaultsUpdate,
+        OrganizationAiKeySet,
+        OrganizationAiKeyRemove,
         BrandsList,
         BrandsCreate,
         BrandsUpdate,
@@ -897,6 +908,7 @@ public static class ApiOperations
         CreatorPublicationsSubmit,
         CreatorPublicationsGet,
         CreatorPublicationsUpdate,
+        CreatorPublicationsAdCodeSet,
         CreatorAnalyticsOverviewGet,
         CreatorAnalyticsTimeseriesGet,
         CreatorAnalyticsPerformanceGet,

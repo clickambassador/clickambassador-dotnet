@@ -775,7 +775,7 @@ public sealed record InvitationsCreateBody
     [JsonPropertyName("campaignId")]
     public required string CampaignId { get; init; }
 
-    /// <summary>One of several shapes (`kind: "creators"`, `kind: "email"`, `kind: "emails"`, `kind: "list"`, `kind: "campaign"`, `kind: "open"`); see the API reference.</summary>
+    /// <summary>One of several shapes (`kind: "creators"`, `kind: "email"`, `kind: "emails"`, `kind: "list"`, `kind: "campaign"`, `kind: "handles"`, `kind: "open"`); see the API reference.</summary>
     [JsonPropertyName("target")]
     public required JsonElement Target { get; init; }
 
@@ -2016,6 +2016,14 @@ public sealed record OrganizationCampaignDefaultsUpdateBodyEligibility
     public bool? RequireApproval { get; init; }
 }
 
+/// <summary>OrganizationAiKeySetBody</summary>
+public sealed record OrganizationAiKeySetBody
+{
+    /// <summary>An Anthropic API key (sk-ant-...), from console.anthropic.com.</summary>
+    [JsonPropertyName("apiKey")]
+    public required string ApiKey { get; init; }
+}
+
 /// <summary>BrandsCreateBody</summary>
 public sealed record BrandsCreateBody : IExplicitNulls
 {
@@ -2734,6 +2742,11 @@ public sealed record CreatorPublicationsSubmitBody
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? EvidenceUrl { get; init; }
 
+    /// <summary>Which of the brief's `angles` the clip takes; must be one of them when the brief lists any.</summary>
+    [JsonPropertyName("angle")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Angle { get; init; }
+
     /// <summary>The approved draft this clip was made from. Required when the campaign approves every publication first, or the creator's first one (422 says so). UUID.</summary>
     [JsonPropertyName("draftId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -2751,6 +2764,14 @@ public sealed record CreatorPublicationsUpdateBody
     [JsonPropertyName("evidenceUrl")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? EvidenceUrl { get; init; }
+}
+
+/// <summary>CreatorPublicationsAdCodeSetBody</summary>
+public sealed record CreatorPublicationsAdCodeSetBody
+{
+    /// <summary>The code exactly as the platform shows it; null withdraws it.</summary>
+    [JsonPropertyName("code")]
+    public required string? Code { get; init; }
 }
 
 /// <summary>CreatorPayoutsRequestBody</summary>
@@ -3991,6 +4012,13 @@ public sealed record Invitation
     [JsonPropertyName("email")]
     public required string? Email { get; init; }
 
+    /// <summary>One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.</summary>
+    [JsonPropertyName("platform")]
+    public required string? Platform { get; init; }
+
+    [JsonPropertyName("handle")]
+    public required string? Handle { get; init; }
+
     [JsonPropertyName("message")]
     public required string? Message { get; init; }
 
@@ -4201,6 +4229,11 @@ public sealed record ContentDraftPostMatch
 
     [JsonPropertyName("problems")]
     public required IReadOnlyList<string> Problems { get; init; }
+
+    /// <summary>The video itself, where the platform publishes pictures of it (YouTube): `match` when those pictures are moments of the approved draft, `differ` when they are not (a problem), `unread` when the draft is a link to a page and not a video file; absent where the platform gives no pictures. One of: `match`, `differ`, `unread`.</summary>
+    [JsonPropertyName("frames")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Frames { get; init; }
 }
 
 /// <summary>DraftsBulkReviewResponse</summary>
@@ -4308,6 +4341,22 @@ public sealed record PublicationWithCreator
     [JsonPropertyName("syncError")]
     public required string? SyncError { get; init; }
 
+    /// <summary>Which of the brief's angles the clip takes, when the creator said.</summary>
+    [JsonPropertyName("angle")]
+    public required string? Angle { get; init; }
+
+    /// <summary>The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on.</summary>
+    [JsonPropertyName("adCode")]
+    public required string? AdCode { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("adCodeAt")]
+    public required DateTimeOffset? AdCodeAt { get; init; }
+
+    /// <summary>The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube). UUID.</summary>
+    [JsonPropertyName("duplicateOfId")]
+    public required string? DuplicateOfId { get; init; }
+
     [JsonPropertyName("creatorName")]
     public required string CreatorName { get; init; }
 
@@ -4321,10 +4370,46 @@ public sealed record PublicationWithCreator
     [JsonPropertyName("campaignName")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? CampaignName { get; init; }
+
+    /// <summary>In the library listing: the currency of `settledCents`.</summary>
+    [JsonPropertyName("currency")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Currency { get; init; }
+
+    /// <summary>In the library listing: the file of the approved draft the clip was made from, the clean copy to download; null when the campaign did not review drafts.</summary>
+    [JsonPropertyName("downloadUrl")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DownloadUrl { get; init; }
+
+    /// <summary>In the library listing: what the organization may do with the clip under the campaign's `config.rights`; null when the campaign asks for nothing.</summary>
+    [JsonPropertyName("rights")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PublicationWithCreatorRights? Rights { get; init; }
 }
 
-/// <summary>Publication</summary>
-public sealed record Publication
+/// <summary>PublicationWithCreatorRights</summary>
+public sealed record PublicationWithCreatorRights
+{
+    [JsonPropertyName("organicRepost")]
+    public required bool OrganicRepost { get; init; }
+
+    [JsonPropertyName("paidAds")]
+    public required bool PaidAds { get; init; }
+
+    /// <summary>When the rights end; null: for as long as the clip is online. RFC 3339 timestamp.</summary>
+    [JsonPropertyName("until")]
+    public required DateTimeOffset? Until { get; init; }
+
+    [JsonPropertyName("expired")]
+    public required bool Expired { get; init; }
+
+    /// <summary>Whether the creator has given the ad code (the code itself is `adCode`).</summary>
+    [JsonPropertyName("adCode")]
+    public required bool AdCode { get; init; }
+}
+
+/// <summary>PublicationsReviewResponse</summary>
+public sealed record PublicationsReviewResponse
 {
     /// <summary>UUID.</summary>
     [JsonPropertyName("id")]
@@ -4389,6 +4474,22 @@ public sealed record Publication
 
     [JsonPropertyName("syncError")]
     public required string? SyncError { get; init; }
+
+    /// <summary>Which of the brief's angles the clip takes, when the creator said.</summary>
+    [JsonPropertyName("angle")]
+    public required string? Angle { get; init; }
+
+    /// <summary>The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on.</summary>
+    [JsonPropertyName("adCode")]
+    public required string? AdCode { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("adCodeAt")]
+    public required DateTimeOffset? AdCodeAt { get; init; }
+
+    /// <summary>The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube). UUID.</summary>
+    [JsonPropertyName("duplicateOfId")]
+    public required string? DuplicateOfId { get; init; }
 }
 
 /// <summary>PublicationDetail</summary>
@@ -4457,6 +4558,22 @@ public sealed record PublicationDetail
 
     [JsonPropertyName("syncError")]
     public required string? SyncError { get; init; }
+
+    /// <summary>Which of the brief's angles the clip takes, when the creator said.</summary>
+    [JsonPropertyName("angle")]
+    public required string? Angle { get; init; }
+
+    /// <summary>The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on.</summary>
+    [JsonPropertyName("adCode")]
+    public required string? AdCode { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("adCodeAt")]
+    public required DateTimeOffset? AdCodeAt { get; init; }
+
+    /// <summary>The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube). UUID.</summary>
+    [JsonPropertyName("duplicateOfId")]
+    public required string? DuplicateOfId { get; init; }
 
     [JsonPropertyName("campaignName")]
     public required string CampaignName { get; init; }
@@ -5366,6 +5483,11 @@ public sealed record CreatorSearchResultAudience
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, long>? Countries { get; init; }
 
+    /// <summary>Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator. Always `"youtube"`.</summary>
+    [JsonPropertyName("verified")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Verified { get; init; }
+
     /// <summary>The largest age group. One of: `13-17`, `18-24`, `25-34`, `35-44`, `45+`.</summary>
     [JsonPropertyName("ageGroup")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -6204,6 +6326,174 @@ public sealed record TestCreatorAccountsItem
 
     [JsonPropertyName("followers")]
     public required long? Followers { get; init; }
+}
+
+/// <summary>SandboxPublicationsSubmitResponse</summary>
+public sealed record SandboxPublicationsSubmitResponse
+{
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("participationId")]
+    public required string ParticipationId { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("campaignId")]
+    public required string CampaignId { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("creatorId")]
+    public required string CreatorId { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("socialAccountId")]
+    public required string? SocialAccountId { get; init; }
+
+    /// <summary>One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.</summary>
+    [JsonPropertyName("platform")]
+    public required string Platform { get; init; }
+
+    [JsonPropertyName("url")]
+    public required string Url { get; init; }
+
+    [JsonPropertyName("normalizedUrl")]
+    public required string NormalizedUrl { get; init; }
+
+    [JsonPropertyName("description")]
+    public required string? Description { get; init; }
+
+    [JsonPropertyName("evidenceUrl")]
+    public required string? EvidenceUrl { get; init; }
+
+    /// <summary>One of: `submitted`, `pending_verification`, `verified`, `rejected`, `restricted`, `removed`, `unavailable`.</summary>
+    [JsonPropertyName("status")]
+    public required string Status { get; init; }
+
+    [JsonPropertyName("reviewNote")]
+    public required string? ReviewNote { get; init; }
+
+    [JsonPropertyName("views")]
+    public required long Views { get; init; }
+
+    [JsonPropertyName("settledCents")]
+    public required long SettledCents { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("submittedAt")]
+    public required DateTimeOffset SubmittedAt { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("verifiedAt")]
+    public required DateTimeOffset? VerifiedAt { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("lastSyncedAt")]
+    public required DateTimeOffset? LastSyncedAt { get; init; }
+
+    [JsonPropertyName("syncError")]
+    public required string? SyncError { get; init; }
+
+    /// <summary>Which of the brief's angles the clip takes, when the creator said.</summary>
+    [JsonPropertyName("angle")]
+    public required string? Angle { get; init; }
+
+    /// <summary>The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on.</summary>
+    [JsonPropertyName("adCode")]
+    public required string? AdCode { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("adCodeAt")]
+    public required DateTimeOffset? AdCodeAt { get; init; }
+
+    /// <summary>The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube). UUID.</summary>
+    [JsonPropertyName("duplicateOfId")]
+    public required string? DuplicateOfId { get; init; }
+}
+
+/// <summary>SandboxPublicationsSetViewsResponse</summary>
+public sealed record SandboxPublicationsSetViewsResponse
+{
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("participationId")]
+    public required string ParticipationId { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("campaignId")]
+    public required string CampaignId { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("creatorId")]
+    public required string CreatorId { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("socialAccountId")]
+    public required string? SocialAccountId { get; init; }
+
+    /// <summary>One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.</summary>
+    [JsonPropertyName("platform")]
+    public required string Platform { get; init; }
+
+    [JsonPropertyName("url")]
+    public required string Url { get; init; }
+
+    [JsonPropertyName("normalizedUrl")]
+    public required string NormalizedUrl { get; init; }
+
+    [JsonPropertyName("description")]
+    public required string? Description { get; init; }
+
+    [JsonPropertyName("evidenceUrl")]
+    public required string? EvidenceUrl { get; init; }
+
+    /// <summary>One of: `submitted`, `pending_verification`, `verified`, `rejected`, `restricted`, `removed`, `unavailable`.</summary>
+    [JsonPropertyName("status")]
+    public required string Status { get; init; }
+
+    [JsonPropertyName("reviewNote")]
+    public required string? ReviewNote { get; init; }
+
+    [JsonPropertyName("views")]
+    public required long Views { get; init; }
+
+    [JsonPropertyName("settledCents")]
+    public required long SettledCents { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("submittedAt")]
+    public required DateTimeOffset SubmittedAt { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("verifiedAt")]
+    public required DateTimeOffset? VerifiedAt { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("lastSyncedAt")]
+    public required DateTimeOffset? LastSyncedAt { get; init; }
+
+    [JsonPropertyName("syncError")]
+    public required string? SyncError { get; init; }
+
+    /// <summary>Which of the brief's angles the clip takes, when the creator said.</summary>
+    [JsonPropertyName("angle")]
+    public required string? Angle { get; init; }
+
+    /// <summary>The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on.</summary>
+    [JsonPropertyName("adCode")]
+    public required string? AdCode { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("adCodeAt")]
+    public required DateTimeOffset? AdCodeAt { get; init; }
+
+    /// <summary>The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube). UUID.</summary>
+    [JsonPropertyName("duplicateOfId")]
+    public required string? DuplicateOfId { get; init; }
 }
 
 /// <summary>AssetsListResponse</summary>
@@ -7172,6 +7462,10 @@ public sealed record Organization
     [JsonPropertyName("createdAt")]
     public required DateTimeOffset CreatedAt { get; init; }
 
+    /// <summary>Whether the organization has saved its own Anthropic API key (organization.ai_key.set); the key itself is never returned.</summary>
+    [JsonPropertyName("aiKeySet")]
+    public required bool AiKeySet { get; init; }
+
     /// <summary>One of: `owner`, `admin`, `campaign_manager`, `recruiter`, `analyst`, `finance`, `viewer`.</summary>
     [JsonPropertyName("role")]
     public required string Role { get; init; }
@@ -7249,6 +7543,20 @@ public sealed record CampaignDefaultsEligibility
     [JsonPropertyName("requireApproval")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? RequireApproval { get; init; }
+}
+
+/// <summary>OrganizationAiKeySetResponse</summary>
+public sealed record OrganizationAiKeySetResponse
+{
+    [JsonPropertyName("configured")]
+    public required bool Configured { get; init; }
+}
+
+/// <summary>OrganizationAiKeyRemoveResponse</summary>
+public sealed record OrganizationAiKeyRemoveResponse
+{
+    [JsonPropertyName("configured")]
+    public required bool Configured { get; init; }
 }
 
 /// <summary>BrandsDeleteResponse</summary>
@@ -7391,6 +7699,11 @@ public sealed record CreatorProfileAudience
     [JsonPropertyName("countries")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, long>? Countries { get; init; }
+
+    /// <summary>Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator. Always `"youtube"`.</summary>
+    [JsonPropertyName("verified")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Verified { get; init; }
 
     /// <summary>The largest age group. One of: `13-17`, `18-24`, `25-34`, `35-44`, `45+`.</summary>
     [JsonPropertyName("ageGroup")]
@@ -9023,6 +9336,11 @@ public sealed record CreatorDraftPostMatch
 
     [JsonPropertyName("problems")]
     public required IReadOnlyList<string> Problems { get; init; }
+
+    /// <summary>The video itself, where the platform publishes pictures of it (YouTube): `match` when those pictures are moments of the approved draft, `differ` when they are not (a problem), `unread` when the draft is a link to a page and not a video file; absent where the platform gives no pictures. One of: `match`, `differ`, `unread`.</summary>
+    [JsonPropertyName("frames")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Frames { get; init; }
 }
 
 /// <summary>CreatorUpload</summary>
@@ -9126,15 +9444,54 @@ public sealed record CreatorPublication
     [JsonPropertyName("syncError")]
     public required string? SyncError { get; init; }
 
+    [JsonPropertyName("angle")]
+    public required string? Angle { get; init; }
+
+    [JsonPropertyName("adCode")]
+    public required string? AdCode { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("adCodeAt")]
+    public required DateTimeOffset? AdCodeAt { get; init; }
+
+    /// <summary>Set when this is the same video as an earlier publication: it then waits for the brand's review and earns nothing meanwhile. UUID.</summary>
+    [JsonPropertyName("duplicateOfId")]
+    public required string? DuplicateOfId { get; init; }
+
     [JsonPropertyName("campaignName")]
     public required string CampaignName { get; init; }
 
     [JsonPropertyName("currency")]
     public required string Currency { get; init; }
 
+    /// <summary>What the business may do with the clip beyond the creator's own post (the campaign's `config.rights`); null when the campaign asks for nothing.</summary>
+    [JsonPropertyName("rights")]
+    public required CreatorPublicationRights? Rights { get; init; }
+
     /// <summary>View counts over time, oldest first.</summary>
     [JsonPropertyName("history")]
     public required IReadOnlyList<CreatorPublicationHistoryItem> History { get; init; }
+}
+
+/// <summary>CreatorPublicationRights</summary>
+public sealed record CreatorPublicationRights
+{
+    [JsonPropertyName("organicRepost")]
+    public required bool OrganicRepost { get; init; }
+
+    [JsonPropertyName("paidAds")]
+    public required bool PaidAds { get; init; }
+
+    /// <summary>When the rights end; null: for as long as the clip is online. RFC 3339 timestamp.</summary>
+    [JsonPropertyName("until")]
+    public required DateTimeOffset? Until { get; init; }
+
+    [JsonPropertyName("expired")]
+    public required bool Expired { get; init; }
+
+    /// <summary>Whether the creator has given the ad code.</summary>
+    [JsonPropertyName("adCode")]
+    public required bool AdCode { get; init; }
 }
 
 /// <summary>CreatorPublicationHistoryItem</summary>
@@ -9156,8 +9513,8 @@ public sealed record CreatorPublicationHistoryItem
     public required DateTimeOffset CollectedAt { get; init; }
 }
 
-/// <summary>CreatorPublicationRow</summary>
-public sealed record CreatorPublicationRow
+/// <summary>CreatorPublicationsSubmitResponse</summary>
+public sealed record CreatorPublicationsSubmitResponse
 {
     /// <summary>UUID.</summary>
     [JsonPropertyName("id")]
@@ -9223,6 +9580,186 @@ public sealed record CreatorPublicationRow
 
     [JsonPropertyName("syncError")]
     public required string? SyncError { get; init; }
+
+    [JsonPropertyName("angle")]
+    public required string? Angle { get; init; }
+
+    [JsonPropertyName("adCode")]
+    public required string? AdCode { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("adCodeAt")]
+    public required DateTimeOffset? AdCodeAt { get; init; }
+
+    /// <summary>Set when this is the same video as an earlier publication: it then waits for the brand's review and earns nothing meanwhile. UUID.</summary>
+    [JsonPropertyName("duplicateOfId")]
+    public required string? DuplicateOfId { get; init; }
+}
+
+/// <summary>CreatorPublicationsUpdateResponse</summary>
+public sealed record CreatorPublicationsUpdateResponse
+{
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("participationId")]
+    public required string ParticipationId { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("campaignId")]
+    public required string CampaignId { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("creatorId")]
+    public required string CreatorId { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("socialAccountId")]
+    public required string? SocialAccountId { get; init; }
+
+    /// <summary>One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.</summary>
+    [JsonPropertyName("platform")]
+    public required string Platform { get; init; }
+
+    [JsonPropertyName("url")]
+    public required string Url { get; init; }
+
+    [JsonPropertyName("normalizedUrl")]
+    public required string NormalizedUrl { get; init; }
+
+    [JsonPropertyName("description")]
+    public required string? Description { get; init; }
+
+    [JsonPropertyName("evidenceUrl")]
+    public required string? EvidenceUrl { get; init; }
+
+    /// <summary>One of: `submitted`, `pending_verification`, `verified`, `rejected`, `restricted`, `removed`, `unavailable`.</summary>
+    [JsonPropertyName("status")]
+    public required string Status { get; init; }
+
+    [JsonPropertyName("reviewNote")]
+    public required string? ReviewNote { get; init; }
+
+    [JsonPropertyName("views")]
+    public required long Views { get; init; }
+
+    /// <summary>Gross amount this publication has put into the earnings ledger so far.</summary>
+    [JsonPropertyName("settledCents")]
+    public required long SettledCents { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("submittedAt")]
+    public required DateTimeOffset SubmittedAt { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("verifiedAt")]
+    public required DateTimeOffset? VerifiedAt { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("lastSyncedAt")]
+    public required DateTimeOffset? LastSyncedAt { get; init; }
+
+    [JsonPropertyName("syncError")]
+    public required string? SyncError { get; init; }
+
+    [JsonPropertyName("angle")]
+    public required string? Angle { get; init; }
+
+    [JsonPropertyName("adCode")]
+    public required string? AdCode { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("adCodeAt")]
+    public required DateTimeOffset? AdCodeAt { get; init; }
+
+    /// <summary>Set when this is the same video as an earlier publication: it then waits for the brand's review and earns nothing meanwhile. UUID.</summary>
+    [JsonPropertyName("duplicateOfId")]
+    public required string? DuplicateOfId { get; init; }
+}
+
+/// <summary>CreatorPublicationsAdCodeSetResponse</summary>
+public sealed record CreatorPublicationsAdCodeSetResponse
+{
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("participationId")]
+    public required string ParticipationId { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("campaignId")]
+    public required string CampaignId { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("creatorId")]
+    public required string CreatorId { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("socialAccountId")]
+    public required string? SocialAccountId { get; init; }
+
+    /// <summary>One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.</summary>
+    [JsonPropertyName("platform")]
+    public required string Platform { get; init; }
+
+    [JsonPropertyName("url")]
+    public required string Url { get; init; }
+
+    [JsonPropertyName("normalizedUrl")]
+    public required string NormalizedUrl { get; init; }
+
+    [JsonPropertyName("description")]
+    public required string? Description { get; init; }
+
+    [JsonPropertyName("evidenceUrl")]
+    public required string? EvidenceUrl { get; init; }
+
+    /// <summary>One of: `submitted`, `pending_verification`, `verified`, `rejected`, `restricted`, `removed`, `unavailable`.</summary>
+    [JsonPropertyName("status")]
+    public required string Status { get; init; }
+
+    [JsonPropertyName("reviewNote")]
+    public required string? ReviewNote { get; init; }
+
+    [JsonPropertyName("views")]
+    public required long Views { get; init; }
+
+    /// <summary>Gross amount this publication has put into the earnings ledger so far.</summary>
+    [JsonPropertyName("settledCents")]
+    public required long SettledCents { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("submittedAt")]
+    public required DateTimeOffset SubmittedAt { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("verifiedAt")]
+    public required DateTimeOffset? VerifiedAt { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("lastSyncedAt")]
+    public required DateTimeOffset? LastSyncedAt { get; init; }
+
+    [JsonPropertyName("syncError")]
+    public required string? SyncError { get; init; }
+
+    [JsonPropertyName("angle")]
+    public required string? Angle { get; init; }
+
+    [JsonPropertyName("adCode")]
+    public required string? AdCode { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("adCodeAt")]
+    public required DateTimeOffset? AdCodeAt { get; init; }
+
+    /// <summary>Set when this is the same video as an earlier publication: it then waits for the brand's review and earns nothing meanwhile. UUID.</summary>
+    [JsonPropertyName("duplicateOfId")]
+    public required string? DuplicateOfId { get; init; }
 }
 
 /// <summary>CreatorOverview</summary>
@@ -10962,6 +11499,11 @@ public sealed record PublicCreatorAudience
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, long>? Countries { get; init; }
 
+    /// <summary>Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator. Always `"youtube"`.</summary>
+    [JsonPropertyName("verified")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Verified { get; init; }
+
     /// <summary>The largest age group. One of: `13-17`, `18-24`, `25-34`, `35-44`, `45+`.</summary>
     [JsonPropertyName("ageGroup")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -11278,6 +11820,11 @@ public sealed record PublicationsListParams
     /// <summary>One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.</summary>
     public string? Platform { get; init; }
 
+    /// <summary>UUID.</summary>
+    public string? CreatorId { get; init; }
+
+    public string? Angle { get; init; }
+
     public long? MinViews { get; init; }
 
     /// <summary>One of: `newest`, `views`.</summary>
@@ -11291,6 +11838,8 @@ public sealed record PublicationsListParams
         QueryString.Add(query, "campaignId", CampaignId);
         QueryString.Add(query, "status", Status);
         QueryString.Add(query, "platform", Platform);
+        QueryString.Add(query, "creatorId", CreatorId);
+        QueryString.Add(query, "angle", Angle);
         QueryString.Add(query, "minViews", MinViews);
         QueryString.Add(query, "sort", Sort);
         return query;
