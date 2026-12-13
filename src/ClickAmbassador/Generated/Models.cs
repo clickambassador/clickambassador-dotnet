@@ -5,6 +5,46 @@ using System.Text.Json.Serialization;
 
 namespace ClickAmbassador.Models;
 
+/// <summary>OrganizationsCreateBody</summary>
+public sealed record OrganizationsCreateBody
+{
+    [JsonPropertyName("name")]
+    public required string Name { get; init; }
+
+    /// <summary>URI.</summary>
+    [JsonPropertyName("website")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Website { get; init; }
+
+    [JsonPropertyName("industry")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Industry { get; init; }
+
+    [JsonPropertyName("description")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Description { get; init; }
+
+    /// <summary>URI.</summary>
+    [JsonPropertyName("logoUrl")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? LogoUrl { get; init; }
+
+    /// <summary>ISO 3166-1 alpha-2.</summary>
+    [JsonPropertyName("country")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Country { get; init; }
+
+    /// <summary>Email address.</summary>
+    [JsonPropertyName("contactEmail")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ContactEmail { get; init; }
+
+    /// <summary>The first brand; the organization's name when absent.</summary>
+    [JsonPropertyName("brandName")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? BrandName { get; init; }
+}
+
 /// <summary>TokensCreateBody</summary>
 public sealed record TokensCreateBody : IExplicitNulls
 {
@@ -2469,7 +2509,7 @@ public sealed record ApiToken
     [JsonPropertyName("userId")]
     public required string UserId { get; init; }
 
-    /// <summary>One of: `organization`, `creator`.</summary>
+    /// <summary>One of: `organization`, `creator`, `account`.</summary>
     [JsonPropertyName("kind")]
     public required string Kind { get; init; }
 
@@ -2523,6 +2563,74 @@ public sealed record MeLimits
     /// <summary>Integer cents.</summary>
     [JsonPropertyName("spentTodayCents")]
     public required long SpentTodayCents { get; init; }
+}
+
+/// <summary>AccountOrganization</summary>
+public sealed record AccountOrganization
+{
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+
+    /// <summary>One of: `business`, `agency`.</summary>
+    [JsonPropertyName("kind")]
+    public required string Kind { get; init; }
+
+    [JsonPropertyName("name")]
+    public required string Name { get; init; }
+
+    [JsonPropertyName("slug")]
+    public required string Slug { get; init; }
+
+    [JsonPropertyName("website")]
+    public required string? Website { get; init; }
+
+    [JsonPropertyName("industry")]
+    public required string? Industry { get; init; }
+
+    [JsonPropertyName("description")]
+    public required string? Description { get; init; }
+
+    [JsonPropertyName("logoUrl")]
+    public required string? LogoUrl { get; init; }
+
+    [JsonPropertyName("coverUrl")]
+    public required string? CoverUrl { get; init; }
+
+    [JsonPropertyName("tagline")]
+    public required string? Tagline { get; init; }
+
+    [JsonPropertyName("accentColor")]
+    public required string? AccentColor { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("featuredCampaignId")]
+    public required string? FeaturedCampaignId { get; init; }
+
+    [JsonPropertyName("country")]
+    public required string? Country { get; init; }
+
+    [JsonPropertyName("contactEmail")]
+    public required string? ContactEmail { get; init; }
+
+    [JsonPropertyName("platformFeeBps")]
+    public required long? PlatformFeeBps { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("verifiedAt")]
+    public required DateTimeOffset? VerifiedAt { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("suspendedAt")]
+    public required DateTimeOffset? SuspendedAt { get; init; }
+
+    /// <summary>RFC 3339 timestamp.</summary>
+    [JsonPropertyName("createdAt")]
+    public required DateTimeOffset CreatedAt { get; init; }
+
+    /// <summary>One of: `owner`, `admin`, `campaign_manager`, `recruiter`, `analyst`, `finance`, `viewer`.</summary>
+    [JsonPropertyName("role")]
+    public required string Role { get; init; }
 }
 
 /// <summary>TokensCreateResponse</summary>
@@ -8635,6 +8743,10 @@ public sealed record CreatorNotification
 
     [JsonPropertyName("href")]
     public required string? Href { get; init; }
+
+    /// <summary>UUID.</summary>
+    [JsonPropertyName("orgId")]
+    public required string? OrgId { get; init; }
 
     /// <summary>RFC 3339 timestamp.</summary>
     [JsonPropertyName("readAt")]

@@ -9,6 +9,9 @@ internal static class SchemaCases
     public static readonly (string Kind, string Id, Type Type)[] All =
     [
         ("responses", "me.get", typeof(DataEnvelope<Models.Me>)),
+        ("responses", "organizations.list", typeof(DataEnvelope<IReadOnlyList<Models.AccountOrganization>>)),
+        ("responses", "organizations.create", typeof(DataEnvelope<Models.AccountOrganization>)),
+        ("bodies", "organizations.create", typeof(Models.OrganizationsCreateBody)),
         ("responses", "tokens.list", typeof(DataEnvelope<IReadOnlyList<Models.ApiToken>>)),
         ("responses", "tokens.create", typeof(DataEnvelope<Models.TokensCreateResponse>)),
         ("bodies", "tokens.create", typeof(Models.TokensCreateBody)),

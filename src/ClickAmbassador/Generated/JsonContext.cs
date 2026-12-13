@@ -9,6 +9,7 @@ namespace ClickAmbassador;
 /// <summary>Source-generated JSON metadata for every request and response type. Use <see cref="ClickAmbassadorJson.Options"/> to read or write them.</summary>
 [JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata)]
 [JsonSerializable(typeof(DataEnvelope<IReadOnlyDictionary<string, IReadOnlyList<Models.PipelineCard>>>))]
+[JsonSerializable(typeof(DataEnvelope<IReadOnlyList<Models.AccountOrganization>>))]
 [JsonSerializable(typeof(DataEnvelope<IReadOnlyList<Models.ApiToken>>))]
 [JsonSerializable(typeof(DataEnvelope<IReadOnlyList<Models.AutomationRule>>))]
 [JsonSerializable(typeof(DataEnvelope<IReadOnlyList<Models.Brand>>))]
@@ -32,6 +33,7 @@ namespace ClickAmbassador;
 [JsonSerializable(typeof(DataEnvelope<IReadOnlyList<Models.SavedSearch>>))]
 [JsonSerializable(typeof(DataEnvelope<IReadOnlyList<string>>))]
 [JsonSerializable(typeof(DataEnvelope<JsonElement>))]
+[JsonSerializable(typeof(DataEnvelope<Models.AccountOrganization>))]
 [JsonSerializable(typeof(DataEnvelope<Models.AnalyticsOrganizationGetResponse>))]
 [JsonSerializable(typeof(DataEnvelope<Models.ApiToken>))]
 [JsonSerializable(typeof(DataEnvelope<Models.Asset>))]
@@ -207,6 +209,7 @@ namespace ClickAmbassador;
 [JsonSerializable(typeof(Models.OrganizationCampaignDefaultsUpdateBody))]
 [JsonSerializable(typeof(Models.OrganizationPageUpdateBody))]
 [JsonSerializable(typeof(Models.OrganizationUpdateBody))]
+[JsonSerializable(typeof(Models.OrganizationsCreateBody))]
 [JsonSerializable(typeof(Models.PackagesCreateBody))]
 [JsonSerializable(typeof(Models.PackagesUpdateBody))]
 [JsonSerializable(typeof(Models.ParticipationsListResponse))]
