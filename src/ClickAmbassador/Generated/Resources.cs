@@ -402,12 +402,12 @@ public sealed class InvitationsResource
     }
 
     /// <summary>List a campaign's invitations.</summary>
-    /// <remarks>Invitations sent for one campaign: to creators, to email addresses, and open links, with their status. `token` is the secret part of the invitation link. Reads only. Operation invitations.list: GET /api/v1/invitations. Needs: organization token, scope invitations:read.</remarks>
+    /// <remarks>Invitations sent for one campaign: to creators, to email addresses, to social handles (`platform` and `handle`), and open links, with their status. `token` is the secret part of the invitation link (https://clickambassador.com/invite/{token}). Reads only. Operation invitations.list: GET /api/v1/invitations. Needs: organization token, scope invitations:read.</remarks>
     public Task<Models.InvitationsListResponse> ListAsync(Models.InvitationsListParams query, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         _client.SendAsync<Models.InvitationsListResponse>(ApiOperations.InvitationsList, [], query.ToQuery(), null, false, options, cancellationToken);
 
     /// <summary>List a campaign's invitations: every row, fetching pages as needed.</summary>
-    /// <remarks>Invitations sent for one campaign: to creators, to email addresses, and open links, with their status. `token` is the secret part of the invitation link. Reads only. Operation invitations.list: GET /api/v1/invitations. Needs: organization token, scope invitations:read.</remarks>
+    /// <remarks>Invitations sent for one campaign: to creators, to email addresses, to social handles (`platform` and `handle`), and open links, with their status. `token` is the secret part of the invitation link (https://clickambassador.com/invite/{token}). Reads only. Operation invitations.list: GET /api/v1/invitations. Needs: organization token, scope invitations:read.</remarks>
     public IAsyncEnumerable<Models.Invitation> ListAllAsync(Models.InvitationsListParams query, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         Paginator.AllAsync<Models.InvitationsListResponse, Models.Invitation>(_client, ApiOperations.InvitationsList, [], query.ToQuery(), options, cancellationToken);
 
@@ -499,8 +499,8 @@ public sealed class PublicationsResource
 
     /// <summary>Approve, reject, flag or send back a publication.</summary>
     /// <remarks>Decides on a submitted clip. `approve` verifies it, so its views earn from the campaign budget; `reject` ends it; `request_changes` sends it back to the creator; `flag` raises it for a fraud check. Every decision except `approve` needs a note the creator can read. What an approval credits at once counts against the token's daily cap; passing it undoes the call. Operation publications.review: POST /api/v1/publications/{id}/review. Needs: organization token, scope publications:write, scope money:write. Moves money: also needs money:write and counts against the token's daily cap.</remarks>
-    public Task<Models.Publication> ReviewAsync(string id, Models.PublicationsReviewBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
-        _client.SendDataAsync<Models.Publication>(ApiOperations.PublicationsReview, [("id", id)], null, body, false, options, cancellationToken);
+    public Task<Models.PublicationsReviewResponse> ReviewAsync(string id, Models.PublicationsReviewBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.PublicationsReviewResponse>(ApiOperations.PublicationsReview, [("id", id)], null, body, false, options, cancellationToken);
 
     /// <summary>One publication with its view history.</summary>
     /// <remarks>A submitted clip with every view snapshot taken (value, where it came from, confidence) and a per-day series of cumulative views and growth. `status` flagged means a fraud check is open on it; `syncError` says why the last metrics sync failed. Use it before reviewing or disputing a clip. Reads only. Operation publications.get: GET /api/v1/publications/{id}. Needs: organization token, scope publications:read.</remarks>
@@ -1093,13 +1093,13 @@ public sealed class SandboxPublicationsResource
 
     /// <summary>A test creator posts a clip with a number of views.</summary>
     /// <remarks>Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. What creator.publications.submit does for a real creator, with a made-up address on the platform, followed by a view count as the platform would report it: the clip is verified and its earnings are computed from the campaign's terms (rates, thresholds, caps, limits, budget), in test money. Where the campaign asks for an approved draft, pass its `draftId`. Change the views later with sandbox.publications.set_views. Operation sandbox.publications.submit: POST /api/v1/sandbox/publications. Needs: organization token, scope campaigns:write.</remarks>
-    public Task<Models.Publication> SubmitAsync(Models.SandboxPublicationsSubmitBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
-        _client.SendDataAsync<Models.Publication>(ApiOperations.SandboxPublicationsSubmit, [], null, body, false, options, cancellationToken);
+    public Task<Models.SandboxPublicationsSubmitResponse> SubmitAsync(Models.SandboxPublicationsSubmitBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.SandboxPublicationsSubmitResponse>(ApiOperations.SandboxPublicationsSubmit, [], null, body, false, options, cancellationToken);
 
     /// <summary>Set what the platform reports for a sandbox clip.</summary>
     /// <remarks>Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. The clip's total views as of now, settled as a real metrics sync is: more views earn more, within the campaign's terms. `removed: true` takes the post down, which withdraws its earnings when the campaign's `keepUpDays` has not passed. Operation sandbox.publications.set_views: POST /api/v1/sandbox/publications/{id}/views. Needs: organization token, scope campaigns:write.</remarks>
-    public Task<Models.Publication> SetViewsAsync(string id, Models.SandboxPublicationsSetViewsBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
-        _client.SendDataAsync<Models.Publication>(ApiOperations.SandboxPublicationsSetViews, [("id", id)], null, body, false, options, cancellationToken);
+    public Task<Models.SandboxPublicationsSetViewsResponse> SetViewsAsync(string id, Models.SandboxPublicationsSetViewsBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.SandboxPublicationsSetViewsResponse>(ApiOperations.SandboxPublicationsSetViews, [("id", id)], null, body, false, options, cancellationToken);
 }
 
 /// <summary>Operations under <c>assets</c>.</summary>
@@ -1375,6 +1375,7 @@ public sealed class OrganizationResource
         _client = client;
         Page = new OrganizationPageResource(client);
         CampaignDefaults = new OrganizationCampaignDefaultsResource(client);
+        AiKey = new OrganizationAiKeyResource(client);
     }
 
     /// <summary>Operations under <c>organization.page</c>.</summary>
@@ -1382,6 +1383,9 @@ public sealed class OrganizationResource
 
     /// <summary>Operations under <c>organization.campaign_defaults</c>.</summary>
     public OrganizationCampaignDefaultsResource CampaignDefaults { get; }
+
+    /// <summary>Operations under <c>organization.ai_key</c>.</summary>
+    public OrganizationAiKeyResource AiKey { get; }
 
     /// <summary>The token's organization.</summary>
     /// <remarks>The organization's profile and public company page (tagline, cover, accent colour, links, featured campaign), its platform fee in basis points when it has its own, whether it is verified or suspended, the token holder's role and its public rating. Reads only. Operation organization.get: GET /api/v1/organization. Needs: organization token, scope organization:read.</remarks>
@@ -1429,6 +1433,27 @@ public sealed class OrganizationCampaignDefaultsResource
     /// <remarks>Replaces the whole set with what is sent; a field left out is no longer a default. Affects only drafts created afterwards with useDefaults, never an existing campaign. Operation organization.campaign_defaults.update: PUT /api/v1/organization/campaign-defaults. Needs: organization token, scope organization:write.</remarks>
     public Task<Models.CampaignDefaults> UpdateAsync(Models.OrganizationCampaignDefaultsUpdateBody? body = null, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         _client.SendDataAsync<Models.CampaignDefaults>(ApiOperations.OrganizationCampaignDefaultsUpdate, [], null, body, false, options, cancellationToken);
+}
+
+/// <summary>Operations under <c>organization.ai_key</c>.</summary>
+public sealed class OrganizationAiKeyResource
+{
+    private readonly ClickAmbassadorClient _client;
+
+    internal OrganizationAiKeyResource(ClickAmbassadorClient client)
+    {
+        _client = client;
+    }
+
+    /// <summary>Save the organization's own Anthropic API key.</summary>
+    /// <remarks>AI features run on the organization's own Anthropic key, never on one of ours: with a key saved, a creator's draft is also read for prohibited claims made in other words, and Anthropic bills the key's owner for those few calls. Without a key the drafts are still checked word for word. The key is checked with Anthropic first (a wrong one is refused with `invalid`), stored encrypted, replaces any earlier key and is never returned: organization.get only says `aiKeySet`. Needs a member who manages the organization. Operation organization.ai_key.set: PUT /api/v1/organization/ai-key. Needs: organization token, scope organization:write.</remarks>
+    public Task<Models.OrganizationAiKeySetResponse> SetAsync(Models.OrganizationAiKeySetBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.OrganizationAiKeySetResponse>(ApiOperations.OrganizationAiKeySet, [], null, body, false, options, cancellationToken);
+
+    /// <summary>Remove the organization's Anthropic API key.</summary>
+    /// <remarks>Deletes the stored key. From then on drafts are checked for prohibited claims word for word only, and nothing more is billed to the key. Checks already made stay on their drafts. Operation organization.ai_key.remove: DELETE /api/v1/organization/ai-key. Needs: organization token, scope organization:write. Destructive: deletes or irreversibly ends something.</remarks>
+    public Task<Models.OrganizationAiKeyRemoveResponse> RemoveAsync(RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.OrganizationAiKeyRemoveResponse>(ApiOperations.OrganizationAiKeyRemove, [], null, null, false, options, cancellationToken);
 }
 
 /// <summary>Operations under <c>brands</c>.</summary>
@@ -2026,7 +2051,11 @@ public sealed class CreatorPublicationsResource
     internal CreatorPublicationsResource(ClickAmbassadorClient client)
     {
         _client = client;
+        AdCode = new CreatorPublicationsAdCodeResource(client);
     }
+
+    /// <summary>Operations under <c>creator.publications.ad_code</c>.</summary>
+    public CreatorPublicationsAdCodeResource AdCode { get; }
 
     /// <summary>The creator's submitted publications with their views.</summary>
     /// <remarks>Every clip the creator submitted, newest first: status, the reviewer's note, latest views, what it has earned and its view history. Filter by campaign or status. Reads only. Operation creator.publications.list: GET /api/v1/creator/publications. Needs: creator token, scope content:read.</remarks>
@@ -2040,8 +2069,8 @@ public sealed class CreatorPublicationsResource
 
     /// <summary>Submit a published clip to a clipping campaign.</summary>
     /// <remarks>Registers a clip the creator has already published, so its views start earning. The creator must be an active participant of the campaign, the link must be on one of the campaign's platforms and belong to the chosen account, and a link can be submitted only once by anyone (409 otherwise). Verification against the platform starts right after; the business may review it. Use dry_run=true to check the link without submitting. Costs nothing. Operation creator.publications.submit: POST /api/v1/creator/publications. Needs: creator token, scope content:write.</remarks>
-    public Task<Models.CreatorPublicationRow> SubmitAsync(Models.CreatorPublicationsSubmitBody body, bool dryRun = false, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
-        _client.SendDataAsync<Models.CreatorPublicationRow>(ApiOperations.CreatorPublicationsSubmit, [], null, body, dryRun, options, cancellationToken);
+    public Task<Models.CreatorPublicationsSubmitResponse> SubmitAsync(Models.CreatorPublicationsSubmitBody body, bool dryRun = false, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.CreatorPublicationsSubmitResponse>(ApiOperations.CreatorPublicationsSubmit, [], null, body, dryRun, options, cancellationToken);
 
     /// <summary>One of the creator's publications with its view history.</summary>
     /// <remarks>A single submission: status, review note, sync state and every recorded view count. Another creator's publication reads as not found. Reads only. Operation creator.publications.get: GET /api/v1/creator/publications/{id}. Needs: creator token, scope content:read.</remarks>
@@ -2050,8 +2079,24 @@ public sealed class CreatorPublicationsResource
 
     /// <summary>Answer a change request with new evidence.</summary>
     /// <remarks>Replaces the description or evidence link of a submission that is still under review and puts it back in the business's review queue. A publication that was verified or rejected can no longer be changed (409); open a dispute instead. Operation creator.publications.update: PATCH /api/v1/creator/publications/{id}. Needs: creator token, scope content:write.</remarks>
-    public Task<Models.CreatorPublicationRow> UpdateAsync(string id, Models.CreatorPublicationsUpdateBody? body = null, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
-        _client.SendDataAsync<Models.CreatorPublicationRow>(ApiOperations.CreatorPublicationsUpdate, [("id", id)], null, body, false, options, cancellationToken);
+    public Task<Models.CreatorPublicationsUpdateResponse> UpdateAsync(string id, Models.CreatorPublicationsUpdateBody? body = null, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.CreatorPublicationsUpdateResponse>(ApiOperations.CreatorPublicationsUpdate, [("id", id)], null, body, false, options, cancellationToken);
+}
+
+/// <summary>Operations under <c>creator.publications.ad_code</c>.</summary>
+public sealed class CreatorPublicationsAdCodeResource
+{
+    private readonly ClickAmbassadorClient _client;
+
+    internal CreatorPublicationsAdCodeResource(ClickAmbassadorClient client)
+    {
+        _client = client;
+    }
+
+    /// <summary>Give the brand the ad code of a clip, or withdraw it.</summary>
+    /// <remarks>In a campaign whose rights include paid ads (`rights.paidAds` on the publication), the brand needs the creator's authorization to run each clip as an ad: on TikTok the Spark Ads code (the clip's Ad settings, Generate code), on Instagram and Facebook the partnership ad code. Send it as `code`; send null to withdraw it. The brand reads it on the publication. Refused (422) where the campaign does not run ads. Moves no money. Operation creator.publications.ad_code.set: PUT /api/v1/creator/publications/{id}/ad-code. Needs: creator token, scope content:write.</remarks>
+    public Task<Models.CreatorPublicationsAdCodeSetResponse> SetAsync(string id, Models.CreatorPublicationsAdCodeSetBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.CreatorPublicationsAdCodeSetResponse>(ApiOperations.CreatorPublicationsAdCodeSet, [("id", id)], null, body, false, options, cancellationToken);
 }
 
 /// <summary>Operations under <c>creator.analytics</c>.</summary>
