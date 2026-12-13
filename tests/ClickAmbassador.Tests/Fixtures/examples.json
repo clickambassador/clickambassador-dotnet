@@ -17,6 +17,10 @@
     "url": "https://example.com/x",
     "usageNotes": "text"
    },
+   "assets.upload_url": {
+    "contentType": "text",
+    "fileName": "text"
+   },
    "brands.create": {
     "description": "text",
     "logoUrl": "https://example.com/x",
@@ -33,34 +37,81 @@
     "accessMode": "public",
     "brandId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
     "brief": {
-     "key": {
-      "anything": [
-       1,
-       "two",
-       null
-      ]
-     }
+     "angles": [
+      "text"
+     ],
+     "disclosure": "text",
+     "editingRequirements": "text",
+     "exampleUrls": [
+      "https://example.com/x"
+     ],
+     "hashtags": [
+      "text"
+     ],
+     "lengthGuidance": "text",
+     "messaging": "text",
+     "objective": "text",
+     "platformNotes": {
+      "key": "text"
+     },
+     "prohibitedClaims": [
+      "text"
+     ],
+     "publicationInstructions": "text",
+     "requiredMentions": [
+      "text"
+     ]
     },
     "budgetCents": 12345,
     "config": {
-     "key": {
-      "anything": [
-       1,
-       "two",
-       null
-      ]
-     }
+     "approval": {
+      "content": "off",
+      "maxRevisions": 12345,
+      "slaHours": 12345
+     },
+     "cpmCents": 12345,
+     "cpmCentsByPlatform": {
+      "key": 12345
+     },
+     "funding": {
+      "mode": "escrow"
+     },
+     "holdDays": 12345,
+     "maxPayoutPerCreatorCents": 12345,
+     "maxPayoutPerPublicationCents": 12345,
+     "maxSpendPerDayCents": 12345,
+     "milestones": [
+      {
+       "bonusCents": 12345,
+       "views": 12345
+      }
+     ],
+     "minQualifyingViews": 12345,
+     "publicationBonusCents": 12345,
+     "tiers": [
+      {
+       "cpmCents": 12345,
+       "fromViews": 12345
+      }
+     ],
+     "viewWindowDays": 12345
     },
     "currency": "text",
     "description": "text",
     "eligibility": {
-     "key": {
-      "anything": [
-       1,
-       "two",
-       null
-      ]
-     }
+     "autoApprove": true,
+     "categories": [
+      "text"
+     ],
+     "countries": [
+      "text"
+     ],
+     "minFollowers": 12345,
+     "platforms": [
+      "tiktok"
+     ],
+     "requireApproval": true,
+     "requireVerifiedAccount": true
     },
     "endsAt": "2026-01-02T03:04:05.000Z",
     "industry": "text",
@@ -114,34 +165,81 @@
     "accessMode": "public",
     "brandId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
     "brief": {
-     "key": {
-      "anything": [
-       1,
-       "two",
-       null
-      ]
-     }
+     "angles": [
+      "text"
+     ],
+     "disclosure": "text",
+     "editingRequirements": "text",
+     "exampleUrls": [
+      "https://example.com/x"
+     ],
+     "hashtags": [
+      "text"
+     ],
+     "lengthGuidance": "text",
+     "messaging": "text",
+     "objective": "text",
+     "platformNotes": {
+      "key": "text"
+     },
+     "prohibitedClaims": [
+      "text"
+     ],
+     "publicationInstructions": "text",
+     "requiredMentions": [
+      "text"
+     ]
     },
     "budgetCents": 12345,
     "config": {
-     "key": {
-      "anything": [
-       1,
-       "two",
-       null
-      ]
-     }
+     "approval": {
+      "content": "off",
+      "maxRevisions": 12345,
+      "slaHours": 12345
+     },
+     "cpmCents": 12345,
+     "cpmCentsByPlatform": {
+      "key": 12345
+     },
+     "funding": {
+      "mode": "escrow"
+     },
+     "holdDays": 12345,
+     "maxPayoutPerCreatorCents": 12345,
+     "maxPayoutPerPublicationCents": 12345,
+     "maxSpendPerDayCents": 12345,
+     "milestones": [
+      {
+       "bonusCents": 12345,
+       "views": 12345
+      }
+     ],
+     "minQualifyingViews": 12345,
+     "publicationBonusCents": 12345,
+     "tiers": [
+      {
+       "cpmCents": 12345,
+       "fromViews": 12345
+      }
+     ],
+     "viewWindowDays": 12345
     },
     "currency": "text",
     "description": "text",
     "eligibility": {
-     "key": {
-      "anything": [
-       1,
-       "two",
-       null
-      ]
-     }
+     "autoApprove": true,
+     "categories": [
+      "text"
+     ],
+     "countries": [
+      "text"
+     ],
+     "minFollowers": 12345,
+     "platforms": [
+      "tiktok"
+     ],
+     "requireApproval": true,
+     "requireVerifiedAccount": true
     },
     "endsAt": "2026-01-02T03:04:05.000Z",
     "industry": "text",
@@ -202,6 +300,24 @@
     "subjectId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
     "subjectType": "publication"
    },
+   "creator.drafts.revise": {
+    "caption": "text",
+    "hashtags": [
+     "text"
+    ],
+    "note": "text",
+    "url": "https://example.com/x"
+   },
+   "creator.drafts.submit": {
+    "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+    "caption": "text",
+    "hashtags": [
+     "text"
+    ],
+    "note": "text",
+    "platform": "tiktok",
+    "url": "https://example.com/x"
+   },
    "creator.messages.send": {
     "attachments": [
      {
@@ -234,6 +350,7 @@
    "creator.publications.submit": {
     "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
     "description": "text",
+    "draftId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
     "evidenceUrl": "https://example.com/x",
     "socialAccountId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
     "url": "https://example.com/x"
@@ -262,6 +379,10 @@
    "creator.saved_searches.update": {
     "notify": true
    },
+   "creator.uploads.create": {
+    "contentType": "text",
+    "fileName": "text"
+   },
    "creator_lists.create": {
     "name": "text"
    },
@@ -287,6 +408,33 @@
     "reason": "text",
     "subjectId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
     "subjectType": "publication"
+   },
+   "drafts.approve": {
+    "comments": [
+     {
+      "atSeconds": 1.5,
+      "text": "text"
+     }
+    ],
+    "note": "text"
+   },
+   "drafts.reject": {
+    "comments": [
+     {
+      "atSeconds": 1.5,
+      "text": "text"
+     }
+    ],
+    "note": "text"
+   },
+   "drafts.request_changes": {
+    "comments": [
+     {
+      "atSeconds": 1.5,
+      "text": "text"
+     }
+    ],
+    "note": "text"
    },
    "invitations.create": {
     "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
@@ -613,6 +761,12 @@
     "scopes": [
      "text"
     ]
+   },
+   "webhooks.create": {
+    "events": [
+     "campaign.created"
+    ],
+    "url": "https://example.com/x"
    }
   },
   "responses": {
@@ -740,6 +894,16 @@
      "uploadedBy": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
      "url": "text",
      "usageNotes": "text"
+    }
+   },
+   "assets.upload_url": {
+    "data": {
+     "expiresAt": "2026-01-02T03:04:05.000Z",
+     "headers": {
+      "key": "text"
+     },
+     "uploadUrl": "text",
+     "url": "text"
     }
    },
    "brands.create": {
@@ -1800,6 +1964,9 @@
       "name": "text"
      },
      "brief": {
+      "angles": [
+       "text"
+      ],
       "disclosure": "text",
       "editingRequirements": "text",
       "exampleUrls": [
@@ -1853,6 +2020,7 @@
      "headline": {
       "cpmCents": 12345,
       "currency": "text",
+      "fundingLabel": "text",
       "label": "text",
       "remainingBudgetCents": 12345,
       "type": "clipping"
@@ -1927,10 +2095,22 @@
      "status": "draft",
      "summary": "text",
      "terms": {
+      "approval": {
+       "content": "off",
+       "maxRevisions": 12345,
+       "slaHours": 12345
+      },
       "cpmCents": 12345,
+      "cpmCentsByPlatform": {
+       "key": 12345
+      },
+      "funding": {
+       "mode": "escrow"
+      },
       "holdDays": 12345,
       "maxPayoutPerCreatorCents": 12345,
       "maxPayoutPerPublicationCents": 12345,
+      "maxSpendPerDayCents": 12345,
       "milestones": [
        {
         "bonusCents": 12345,
@@ -1945,7 +2125,8 @@
         "fromViews": 12345
        }
       ],
-      "type": "clipping"
+      "type": "clipping",
+      "viewWindowDays": 12345
      },
      "type": "clipping"
     }
@@ -1998,6 +2179,7 @@
        "headline": {
         "cpmCents": 12345,
         "currency": "text",
+        "fundingLabel": "text",
         "label": "text",
         "remainingBudgetCents": 12345,
         "type": "clipping"
@@ -2228,6 +2410,193 @@
      "subjectType": "text"
     }
    },
+   "creator.drafts.get": {
+    "data": {
+     "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "campaignName": "text",
+     "checks": [
+      {
+       "ok": true,
+       "rule": "text"
+      }
+     ],
+     "createdAt": "2026-01-02T03:04:05.000Z",
+     "creatorId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "creatorName": "text",
+     "creatorUsername": "text",
+     "decidedAt": "2026-01-02T03:04:05.000Z",
+     "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "participationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "platform": "tiktok",
+     "publicationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "rounds": [
+      {
+       "by": "review",
+       "caption": "text",
+       "comments": [
+        {
+         "atSeconds": 1.5,
+         "text": "text"
+        }
+       ],
+       "decidedAt": "2026-01-02T03:04:05.000Z",
+       "decision": "approve",
+       "feedback": "text",
+       "hashtags": [
+        "text"
+       ],
+       "note": "text",
+       "submittedAt": "2026-01-02T03:04:05.000Z",
+       "url": "text",
+       "version": 12345
+      }
+     ],
+     "status": "pending",
+     "submittedAt": "2026-01-02T03:04:05.000Z"
+    }
+   },
+   "creator.drafts.list": {
+    "data": [
+     {
+      "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+      "campaignName": "text",
+      "checks": [
+       {
+        "ok": true,
+        "rule": "text"
+       }
+      ],
+      "createdAt": "2026-01-02T03:04:05.000Z",
+      "creatorId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+      "creatorName": "text",
+      "creatorUsername": "text",
+      "decidedAt": "2026-01-02T03:04:05.000Z",
+      "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+      "participationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+      "platform": "tiktok",
+      "publicationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+      "rounds": [
+       {
+        "by": "review",
+        "caption": "text",
+        "comments": [
+         {
+          "atSeconds": 1.5,
+          "text": "text"
+         }
+        ],
+        "decidedAt": "2026-01-02T03:04:05.000Z",
+        "decision": "approve",
+        "feedback": "text",
+        "hashtags": [
+         "text"
+        ],
+        "note": "text",
+        "submittedAt": "2026-01-02T03:04:05.000Z",
+        "url": "text",
+        "version": 12345
+       }
+      ],
+      "status": "pending",
+      "submittedAt": "2026-01-02T03:04:05.000Z"
+     }
+    ],
+    "pagination": {
+     "limit": 12345,
+     "offset": 12345,
+     "total": 12345
+    }
+   },
+   "creator.drafts.revise": {
+    "data": {
+     "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "campaignName": "text",
+     "checks": [
+      {
+       "ok": true,
+       "rule": "text"
+      }
+     ],
+     "createdAt": "2026-01-02T03:04:05.000Z",
+     "creatorId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "creatorName": "text",
+     "creatorUsername": "text",
+     "decidedAt": "2026-01-02T03:04:05.000Z",
+     "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "participationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "platform": "tiktok",
+     "publicationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "rounds": [
+      {
+       "by": "review",
+       "caption": "text",
+       "comments": [
+        {
+         "atSeconds": 1.5,
+         "text": "text"
+        }
+       ],
+       "decidedAt": "2026-01-02T03:04:05.000Z",
+       "decision": "approve",
+       "feedback": "text",
+       "hashtags": [
+        "text"
+       ],
+       "note": "text",
+       "submittedAt": "2026-01-02T03:04:05.000Z",
+       "url": "text",
+       "version": 12345
+      }
+     ],
+     "status": "pending",
+     "submittedAt": "2026-01-02T03:04:05.000Z"
+    }
+   },
+   "creator.drafts.submit": {
+    "data": {
+     "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "campaignName": "text",
+     "checks": [
+      {
+       "ok": true,
+       "rule": "text"
+      }
+     ],
+     "createdAt": "2026-01-02T03:04:05.000Z",
+     "creatorId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "creatorName": "text",
+     "creatorUsername": "text",
+     "decidedAt": "2026-01-02T03:04:05.000Z",
+     "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "participationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "platform": "tiktok",
+     "publicationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "rounds": [
+      {
+       "by": "review",
+       "caption": "text",
+       "comments": [
+        {
+         "atSeconds": 1.5,
+         "text": "text"
+        }
+       ],
+       "decidedAt": "2026-01-02T03:04:05.000Z",
+       "decision": "approve",
+       "feedback": "text",
+       "hashtags": [
+        "text"
+       ],
+       "note": "text",
+       "submittedAt": "2026-01-02T03:04:05.000Z",
+       "url": "text",
+       "version": 12345
+      }
+     ],
+     "status": "pending",
+     "submittedAt": "2026-01-02T03:04:05.000Z"
+    }
+   },
    "creator.invitations.accept": {
     "data": {
      "acceptedAt": "2026-01-02T03:04:05.000Z",
@@ -2266,6 +2635,9 @@
       "brandLogoUrl": "text",
       "brandName": "text",
       "brief": {
+       "angles": [
+        "text"
+       ],
        "disclosure": "text",
        "editingRequirements": "text",
        "exampleUrls": [
@@ -2303,6 +2675,7 @@
      "compensation": {
       "cpmCents": 12345,
       "currency": "text",
+      "fundingLabel": "text",
       "label": "text",
       "remainingBudgetCents": 12345,
       "type": "clipping"
@@ -2895,6 +3268,16 @@
      }
     }
    },
+   "creator.uploads.create": {
+    "data": {
+     "expiresAt": "2026-01-02T03:04:05.000Z",
+     "headers": {
+      "key": "text"
+     },
+     "uploadUrl": "text",
+     "url": "text"
+    }
+   },
    "creator_lists.create": {
     "data": {
      "createdAt": "2026-01-02T03:04:05.000Z",
@@ -3223,6 +3606,238 @@
      "subjectType": "publication"
     }
    },
+   "drafts.approve": {
+    "data": {
+     "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "campaignName": "text",
+     "checks": [
+      {
+       "ok": true,
+       "rule": "text"
+      }
+     ],
+     "createdAt": "2026-01-02T03:04:05.000Z",
+     "creatorId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "creatorName": "text",
+     "creatorUsername": "text",
+     "decidedAt": "2026-01-02T03:04:05.000Z",
+     "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "participationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "platform": "tiktok",
+     "publicationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "rounds": [
+      {
+       "by": "review",
+       "caption": "text",
+       "comments": [
+        {
+         "atSeconds": 1.5,
+         "text": "text"
+        }
+       ],
+       "decidedAt": "2026-01-02T03:04:05.000Z",
+       "decision": "approve",
+       "feedback": "text",
+       "hashtags": [
+        "text"
+       ],
+       "note": "text",
+       "submittedAt": "2026-01-02T03:04:05.000Z",
+       "url": "text",
+       "version": 12345
+      }
+     ],
+     "status": "pending",
+     "submittedAt": "2026-01-02T03:04:05.000Z"
+    }
+   },
+   "drafts.get": {
+    "data": {
+     "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "campaignName": "text",
+     "checks": [
+      {
+       "ok": true,
+       "rule": "text"
+      }
+     ],
+     "createdAt": "2026-01-02T03:04:05.000Z",
+     "creatorId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "creatorName": "text",
+     "creatorUsername": "text",
+     "decidedAt": "2026-01-02T03:04:05.000Z",
+     "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "participationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "platform": "tiktok",
+     "publicationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "rounds": [
+      {
+       "by": "review",
+       "caption": "text",
+       "comments": [
+        {
+         "atSeconds": 1.5,
+         "text": "text"
+        }
+       ],
+       "decidedAt": "2026-01-02T03:04:05.000Z",
+       "decision": "approve",
+       "feedback": "text",
+       "hashtags": [
+        "text"
+       ],
+       "note": "text",
+       "submittedAt": "2026-01-02T03:04:05.000Z",
+       "url": "text",
+       "version": 12345
+      }
+     ],
+     "status": "pending",
+     "submittedAt": "2026-01-02T03:04:05.000Z"
+    }
+   },
+   "drafts.list": {
+    "data": [
+     {
+      "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+      "campaignName": "text",
+      "checks": [
+       {
+        "ok": true,
+        "rule": "text"
+       }
+      ],
+      "createdAt": "2026-01-02T03:04:05.000Z",
+      "creatorId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+      "creatorName": "text",
+      "creatorUsername": "text",
+      "decidedAt": "2026-01-02T03:04:05.000Z",
+      "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+      "participationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+      "platform": "tiktok",
+      "publicationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+      "rounds": [
+       {
+        "by": "review",
+        "caption": "text",
+        "comments": [
+         {
+          "atSeconds": 1.5,
+          "text": "text"
+         }
+        ],
+        "decidedAt": "2026-01-02T03:04:05.000Z",
+        "decision": "approve",
+        "feedback": "text",
+        "hashtags": [
+         "text"
+        ],
+        "note": "text",
+        "submittedAt": "2026-01-02T03:04:05.000Z",
+        "url": "text",
+        "version": 12345
+       }
+      ],
+      "status": "pending",
+      "submittedAt": "2026-01-02T03:04:05.000Z"
+     }
+    ],
+    "pagination": {
+     "limit": 12345,
+     "offset": 12345,
+     "total": 12345
+    }
+   },
+   "drafts.reject": {
+    "data": {
+     "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "campaignName": "text",
+     "checks": [
+      {
+       "ok": true,
+       "rule": "text"
+      }
+     ],
+     "createdAt": "2026-01-02T03:04:05.000Z",
+     "creatorId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "creatorName": "text",
+     "creatorUsername": "text",
+     "decidedAt": "2026-01-02T03:04:05.000Z",
+     "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "participationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "platform": "tiktok",
+     "publicationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "rounds": [
+      {
+       "by": "review",
+       "caption": "text",
+       "comments": [
+        {
+         "atSeconds": 1.5,
+         "text": "text"
+        }
+       ],
+       "decidedAt": "2026-01-02T03:04:05.000Z",
+       "decision": "approve",
+       "feedback": "text",
+       "hashtags": [
+        "text"
+       ],
+       "note": "text",
+       "submittedAt": "2026-01-02T03:04:05.000Z",
+       "url": "text",
+       "version": 12345
+      }
+     ],
+     "status": "pending",
+     "submittedAt": "2026-01-02T03:04:05.000Z"
+    }
+   },
+   "drafts.request_changes": {
+    "data": {
+     "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "campaignName": "text",
+     "checks": [
+      {
+       "ok": true,
+       "rule": "text"
+      }
+     ],
+     "createdAt": "2026-01-02T03:04:05.000Z",
+     "creatorId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "creatorName": "text",
+     "creatorUsername": "text",
+     "decidedAt": "2026-01-02T03:04:05.000Z",
+     "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "participationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "platform": "tiktok",
+     "publicationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "rounds": [
+      {
+       "by": "review",
+       "caption": "text",
+       "comments": [
+        {
+         "atSeconds": 1.5,
+         "text": "text"
+        }
+       ],
+       "decidedAt": "2026-01-02T03:04:05.000Z",
+       "decision": "approve",
+       "feedback": "text",
+       "hashtags": [
+        "text"
+       ],
+       "note": "text",
+       "submittedAt": "2026-01-02T03:04:05.000Z",
+       "url": "text",
+       "version": 12345
+      }
+     ],
+     "status": "pending",
+     "submittedAt": "2026-01-02T03:04:05.000Z"
+    }
+   },
    "earnings.list": {
     "data": [
      {
@@ -3283,6 +3898,7 @@
        "headline": {
         "cpmCents": 12345,
         "currency": "text",
+        "fundingLabel": "text",
         "label": "text",
         "remainingBudgetCents": 12345,
         "type": "clipping"
@@ -3408,6 +4024,7 @@
       "headline": {
        "cpmCents": 12345,
        "currency": "text",
+       "fundingLabel": "text",
        "label": "text",
        "remainingBudgetCents": 12345,
        "type": "clipping"
@@ -3448,6 +4065,7 @@
       "headline": {
        "cpmCents": 12345,
        "currency": "text",
+       "fundingLabel": "text",
        "label": "text",
        "remainingBudgetCents": 12345,
        "type": "clipping"
@@ -4737,6 +5355,9 @@
       "name": "text"
      },
      "brief": {
+      "angles": [
+       "text"
+      ],
       "disclosure": "text",
       "editingRequirements": "text",
       "exampleUrls": [
@@ -4784,6 +5405,7 @@
      "headline": {
       "cpmCents": 12345,
       "currency": "text",
+      "fundingLabel": "text",
       "label": "text",
       "remainingBudgetCents": 12345,
       "type": "clipping"
@@ -4828,10 +5450,22 @@
      "status": "draft",
      "summary": "text",
      "terms": {
+      "approval": {
+       "content": "off",
+       "maxRevisions": 12345,
+       "slaHours": 12345
+      },
       "cpmCents": 12345,
+      "cpmCentsByPlatform": {
+       "key": 12345
+      },
+      "funding": {
+       "mode": "escrow"
+      },
       "holdDays": 12345,
       "maxPayoutPerCreatorCents": 12345,
       "maxPayoutPerPublicationCents": 12345,
+      "maxSpendPerDayCents": 12345,
       "milestones": [
        {
         "bonusCents": 12345,
@@ -4846,7 +5480,8 @@
         "fromViews": 12345
        }
       ],
-      "type": "clipping"
+      "type": "clipping",
+      "viewWindowDays": 12345
      },
      "type": "clipping"
     }
@@ -4866,6 +5501,7 @@
       "headline": {
        "cpmCents": 12345,
        "currency": "text",
+       "fundingLabel": "text",
        "label": "text",
        "remainingBudgetCents": 12345,
        "type": "clipping"
@@ -4931,6 +5567,7 @@
         "headline": {
          "cpmCents": 12345,
          "currency": "text",
+         "fundingLabel": "text",
          "label": "text",
          "remainingBudgetCents": 12345,
          "type": "clipping"
@@ -4966,6 +5603,7 @@
       "headline": {
        "cpmCents": 12345,
        "currency": "text",
+       "fundingLabel": "text",
        "label": "text",
        "remainingBudgetCents": 12345,
        "type": "clipping"
@@ -5775,6 +6413,36 @@
      ],
      "userId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f"
     }
+   },
+   "webhooks.create": {
+    "data": {
+     "createdAt": "2026-01-02T03:04:05.000Z",
+     "events": [
+      "text"
+     ],
+     "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "orgId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "secret": "text",
+     "url": "text"
+    }
+   },
+   "webhooks.delete": {
+    "data": {
+     "deleted": true
+    }
+   },
+   "webhooks.list": {
+    "data": [
+     {
+      "createdAt": "2026-01-02T03:04:05.000Z",
+      "events": [
+       "text"
+      ],
+      "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+      "orgId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+      "url": "text"
+     }
+    ]
    }
   }
  },
@@ -5786,6 +6454,10 @@
     "url": "https://example.com/x"
    },
    "assets.update": {},
+   "assets.upload_url": {
+    "contentType": "text",
+    "fileName": "text"
+   },
    "brands.create": {
     "name": "text"
    },
@@ -5836,6 +6508,14 @@
     "subjectId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
     "subjectType": "publication"
    },
+   "creator.drafts.revise": {
+    "url": "https://example.com/x"
+   },
+   "creator.drafts.submit": {
+    "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+    "platform": "tiktok",
+    "url": "https://example.com/x"
+   },
    "creator.messages.send": {
     "body": "text"
    },
@@ -5869,6 +6549,10 @@
    "creator.saved_searches.update": {
     "notify": true
    },
+   "creator.uploads.create": {
+    "contentType": "text",
+    "fileName": "text"
+   },
    "creator_lists.create": {
     "name": "text"
    },
@@ -5888,6 +6572,9 @@
     "subjectId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
     "subjectType": "publication"
    },
+   "drafts.approve": {},
+   "drafts.reject": {},
+   "drafts.request_changes": {},
    "invitations.create": {
     "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
     "target": {
@@ -6009,6 +6696,9 @@
    "tokens.create": {
     "name": "text",
     "scopes": []
+   },
+   "webhooks.create": {
+    "url": "https://example.com/x"
    }
   },
   "responses": {
@@ -6085,6 +6775,14 @@
      "uploadedBy": null,
      "url": "text",
      "usageNotes": null
+    }
+   },
+   "assets.upload_url": {
+    "data": {
+     "expiresAt": "2026-01-02T03:04:05.000Z",
+     "headers": {},
+     "uploadUrl": "text",
+     "url": "text"
     }
    },
    "brands.create": {
@@ -6645,6 +7343,7 @@
      "headline": {
       "cpmCents": 12345,
       "currency": "text",
+      "fundingLabel": null,
       "label": "text",
       "remainingBudgetCents": 12345,
       "type": "clipping"
@@ -6804,6 +7503,71 @@
      "status": "open",
      "subjectId": "text",
      "subjectType": "text"
+    }
+   },
+   "creator.drafts.get": {
+    "data": {
+     "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "campaignName": "text",
+     "checks": [],
+     "createdAt": "2026-01-02T03:04:05.000Z",
+     "creatorId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "creatorName": "text",
+     "creatorUsername": "text",
+     "decidedAt": null,
+     "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "participationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "platform": "tiktok",
+     "publicationId": null,
+     "rounds": [],
+     "status": "pending",
+     "submittedAt": "2026-01-02T03:04:05.000Z"
+    }
+   },
+   "creator.drafts.list": {
+    "data": [],
+    "pagination": {
+     "limit": 12345,
+     "offset": 12345,
+     "total": 12345
+    }
+   },
+   "creator.drafts.revise": {
+    "data": {
+     "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "campaignName": "text",
+     "checks": [],
+     "createdAt": "2026-01-02T03:04:05.000Z",
+     "creatorId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "creatorName": "text",
+     "creatorUsername": "text",
+     "decidedAt": null,
+     "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "participationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "platform": "tiktok",
+     "publicationId": null,
+     "rounds": [],
+     "status": "pending",
+     "submittedAt": "2026-01-02T03:04:05.000Z"
+    }
+   },
+   "creator.drafts.submit": {
+    "data": {
+     "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "campaignName": "text",
+     "checks": [],
+     "createdAt": "2026-01-02T03:04:05.000Z",
+     "creatorId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "creatorName": "text",
+     "creatorUsername": "text",
+     "decidedAt": null,
+     "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "participationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "platform": "tiktok",
+     "publicationId": null,
+     "rounds": [],
+     "status": "pending",
+     "submittedAt": "2026-01-02T03:04:05.000Z"
     }
    },
    "creator.invitations.accept": {
@@ -7232,6 +7996,14 @@
      "params": {}
     }
    },
+   "creator.uploads.create": {
+    "data": {
+     "expiresAt": "2026-01-02T03:04:05.000Z",
+     "headers": {},
+     "uploadUrl": "text",
+     "url": "text"
+    }
+   },
    "creator_lists.create": {
     "data": {
      "createdAt": "2026-01-02T03:04:05.000Z",
@@ -7422,6 +8194,90 @@
      "status": "open",
      "subjectId": "text",
      "subjectType": "publication"
+    }
+   },
+   "drafts.approve": {
+    "data": {
+     "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "campaignName": "text",
+     "checks": [],
+     "createdAt": "2026-01-02T03:04:05.000Z",
+     "creatorId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "creatorName": "text",
+     "creatorUsername": "text",
+     "decidedAt": null,
+     "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "participationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "platform": "tiktok",
+     "publicationId": null,
+     "rounds": [],
+     "status": "pending",
+     "submittedAt": "2026-01-02T03:04:05.000Z"
+    }
+   },
+   "drafts.get": {
+    "data": {
+     "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "campaignName": "text",
+     "checks": [],
+     "createdAt": "2026-01-02T03:04:05.000Z",
+     "creatorId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "creatorName": "text",
+     "creatorUsername": "text",
+     "decidedAt": null,
+     "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "participationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "platform": "tiktok",
+     "publicationId": null,
+     "rounds": [],
+     "status": "pending",
+     "submittedAt": "2026-01-02T03:04:05.000Z"
+    }
+   },
+   "drafts.list": {
+    "data": [],
+    "pagination": {
+     "limit": 12345,
+     "offset": 12345,
+     "total": 12345
+    }
+   },
+   "drafts.reject": {
+    "data": {
+     "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "campaignName": "text",
+     "checks": [],
+     "createdAt": "2026-01-02T03:04:05.000Z",
+     "creatorId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "creatorName": "text",
+     "creatorUsername": "text",
+     "decidedAt": null,
+     "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "participationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "platform": "tiktok",
+     "publicationId": null,
+     "rounds": [],
+     "status": "pending",
+     "submittedAt": "2026-01-02T03:04:05.000Z"
+    }
+   },
+   "drafts.request_changes": {
+    "data": {
+     "campaignId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "campaignName": "text",
+     "checks": [],
+     "createdAt": "2026-01-02T03:04:05.000Z",
+     "creatorId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "creatorName": "text",
+     "creatorUsername": "text",
+     "decidedAt": null,
+     "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "participationId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "platform": "tiktok",
+     "publicationId": null,
+     "rounds": [],
+     "status": "pending",
+     "submittedAt": "2026-01-02T03:04:05.000Z"
     }
    },
    "earnings.list": {
@@ -8230,6 +9086,7 @@
      "headline": {
       "cpmCents": 12345,
       "currency": "text",
+      "fundingLabel": null,
       "label": "text",
       "remainingBudgetCents": 12345,
       "type": "clipping"
@@ -8665,6 +9522,24 @@
      "scopes": [],
      "userId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f"
     }
+   },
+   "webhooks.create": {
+    "data": {
+     "createdAt": "2026-01-02T03:04:05.000Z",
+     "events": [],
+     "id": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "orgId": "3f2b8c1e-5d4a-4c3b-9e2f-1a2b3c4d5e6f",
+     "secret": "text",
+     "url": "text"
+    }
+   },
+   "webhooks.delete": {
+    "data": {
+     "deleted": true
+    }
+   },
+   "webhooks.list": {
+    "data": []
    }
   }
  }

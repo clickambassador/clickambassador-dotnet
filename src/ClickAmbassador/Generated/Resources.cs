@@ -125,9 +125,9 @@ public sealed class CampaignsResource
         Paginator.AllAsync<Models.CampaignsListResponse, Models.CampaignSummary>(_client, ApiOperations.CampaignsList, [], query?.ToQuery(), options, cancellationToken);
 
     /// <summary>Create a draft campaign.</summary>
-    /// <remarks>Creates a draft clipping or ambassador campaign. Nothing is visible to creators and no money moves until the draft is funded and published with campaigns.publish. Fill the rest of the draft with campaigns.update. Operation campaigns.create: POST /api/v1/campaigns. Needs: organization token, scope campaigns:write.</remarks>
-    public Task<Models.Campaign> CreateAsync(Models.CampaignsCreateBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
-        _client.SendDataAsync<Models.Campaign>(ApiOperations.CampaignsCreate, [], null, body, false, options, cancellationToken);
+    /// <remarks>Creates a draft clipping or ambassador campaign. Nothing is visible to creators and no money moves until the draft is funded and published with campaigns.publish. Fill the rest of the draft with campaigns.update. A draft may be incomplete, but a value that could never publish (a rate of zero, an unknown commission model) is refused here. Use dry_run to check the input without creating anything. Operation campaigns.create: POST /api/v1/campaigns. Needs: organization token, scope campaigns:write.</remarks>
+    public Task<Models.Campaign> CreateAsync(Models.CampaignsCreateBody body, bool dryRun = false, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.Campaign>(ApiOperations.CampaignsCreate, [], null, body, dryRun, options, cancellationToken);
 
     /// <summary>Get a campaign with its budget and participant counts.</summary>
     /// <remarks>The full campaign (brief, eligibility, compensation config), its brand, its budget position (funded, earned, paid, remaining) and how many participants are in each status. Reads only. Operation campaigns.get: GET /api/v1/campaigns/{id}. Needs: organization token, scope campaigns:read.</remarks>
@@ -175,7 +175,7 @@ public sealed class CampaignsResource
         _client.SendDataAsync<Models.CampaignsFundResponse>(ApiOperations.CampaignsFund, [("id", id)], null, body, dryRun, options, cancellationToken);
 
     /// <summary>Return a finished campaign's unspent budget to the business.</summary>
-    /// <remarks>For a completed or cancelled campaign: sends the money paid in and not earned by creators back to the original payment methods, newest payment first, and lowers the budget by the same amount. Answers refundedCents 0 when nothing is left. Money returns to the business, so nothing counts against the daily spending cap, but money:write is still required. Operation campaigns.refund: POST /api/v1/campaigns/{id}/refund. Needs: organization token, scope finance:write, scope money:write. Moves money: also needs money:write and counts against the token's daily cap.</remarks>
+    /// <remarks>For a completed or cancelled campaign: sends the money paid in and not earned by creators back to the original payment methods, newest payment first, and lowers the budget by the same amount. This also happens by itself once no earning of the campaign is still waiting out its hold, so calling it is only needed to get the money sooner. Answers refundedCents 0 when nothing is left. Money returns to the business, so nothing counts against the daily spending cap, but money:write is still required. Operation campaigns.refund: POST /api/v1/campaigns/{id}/refund. Needs: organization token, scope finance:write, scope money:write. Moves money: also needs money:write and counts against the token's daily cap.</remarks>
     public Task<Models.CampaignsRefundResponse> RefundAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         _client.SendDataAsync<Models.CampaignsRefundResponse>(ApiOperations.CampaignsRefund, [("id", id)], null, null, false, options, cancellationToken);
 }
@@ -196,7 +196,7 @@ public sealed class CampaignsProgramResource
         _client.SendDataAsync<Models.ProgramConnection>(ApiOperations.CampaignsProgramGet, [("id", id)], null, null, false, options, cancellationToken);
 
     /// <summary>Set where an ambassador campaign's referral program lives.</summary>
-    /// <remarks>`managed`: Click Ambassador creates and runs the program. `referalli_connected`: a program the business already runs at Referalli; the credentials are tested with a live call first, stored encrypted and never returned. `external`: any other platform, described by its link template. A draft can take any source; after publication only the credentials of the same connected program can be replaced (send the same programId with new credentials). Free. Operation campaigns.program.connect: PUT /api/v1/campaigns/{id}/program. Needs: organization token, scope campaigns:write.</remarks>
+    /// <remarks>`managed`: Click Ambassador creates and runs the program. `referalli_connected`: a program the business already runs at Referalli; the credentials are tested with a live call first, stored encrypted and never returned. `external`: any other platform, described by its link template. A draft can take any source; after publication only the credentials of the same connected program can be replaced (send the same programId with new credentials). A Referalli API key needs the scopes programs:read, partners:write, links:write, referrals:read and commissions:read, plus referrals:write and billing:write unless `reportsOwnConversions` is true; payouts:read and webhooks:write are optional (payout status, and updates pushed instead of polled). A refusal names every missing scope at once. Free. Operation campaigns.program.connect: PUT /api/v1/campaigns/{id}/program. Needs: organization token, scope campaigns:write.</remarks>
     public Task<Models.ProgramCheck> ConnectAsync(string id, JsonNode body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         _client.SendDataAsync<Models.ProgramCheck>(ApiOperations.CampaignsProgramConnect, [("id", id)], null, body, false, options, cancellationToken);
 
@@ -425,6 +425,47 @@ public sealed class InvitationsResource
     /// <remarks>Notifies the invited creator (or emails the invited address) once more and renews the invitation when it had expired. For pending or expired invitations; an accepted or revoked one answers 409. Free. Operation invitations.resend: POST /api/v1/invitations/{id}/resend. Needs: organization token, scope invitations:write.</remarks>
     public Task<Models.Invitation> ResendAsync(string id, Models.InvitationsResendBody? body = null, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         _client.SendDataAsync<Models.Invitation>(ApiOperations.InvitationsResend, [("id", id)], null, body, false, options, cancellationToken);
+}
+
+/// <summary>Operations under <c>drafts</c>.</summary>
+public sealed class DraftsResource
+{
+    private readonly ClickAmbassadorClient _client;
+
+    internal DraftsResource(ClickAmbassadorClient client)
+    {
+        _client = client;
+    }
+
+    /// <summary>The drafts creators sent for review before posting.</summary>
+    /// <remarks>For a clipping campaign whose `config.approval.content` is `first_post` or `every_post`: what creators plan to post (video link, caption, hashtags), every earlier version, and the brief checks. Filter `status=pending` for the review queue, oldest first. Reads only. Operation drafts.list: GET /api/v1/drafts. Needs: organization token, scope publications:read.</remarks>
+    public Task<Models.DraftsListResponse> ListAsync(Models.DraftsListParams query, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendAsync<Models.DraftsListResponse>(ApiOperations.DraftsList, [], query.ToQuery(), null, false, options, cancellationToken);
+
+    /// <summary>The drafts creators sent for review before posting: every row, fetching pages as needed.</summary>
+    /// <remarks>For a clipping campaign whose `config.approval.content` is `first_post` or `every_post`: what creators plan to post (video link, caption, hashtags), every earlier version, and the brief checks. Filter `status=pending` for the review queue, oldest first. Reads only. Operation drafts.list: GET /api/v1/drafts. Needs: organization token, scope publications:read.</remarks>
+    public IAsyncEnumerable<Models.ContentDraft> ListAllAsync(Models.DraftsListParams query, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        Paginator.AllAsync<Models.DraftsListResponse, Models.ContentDraft>(_client, ApiOperations.DraftsList, [], query.ToQuery(), options, cancellationToken);
+
+    /// <summary>One draft with every version and answer.</summary>
+    /// <remarks>The draft, its rounds and its brief checks. Reads only. Operation drafts.get: GET /api/v1/drafts/{id}. Needs: organization token, scope publications:read.</remarks>
+    public Task<Models.ContentDraft> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.ContentDraft>(ApiOperations.DraftsGet, [("id", id)], null, null, false, options, cancellationToken);
+
+    /// <summary>Approve a draft for posting.</summary>
+    /// <remarks>The creator may now post it and submit the publication with this draft's id; one approved draft backs one publication. Needs the member to review content; moves no money. A note is optional. Operation drafts.approve: POST /api/v1/drafts/{id}/approve. Needs: organization token, scope publications:write.</remarks>
+    public Task<Models.ContentDraft> ApproveAsync(string id, Models.DraftsApproveBody? body = null, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.ContentDraft>(ApiOperations.DraftsApprove, [("id", id)], null, body, false, options, cancellationToken);
+
+    /// <summary>Ask the creator to change a draft.</summary>
+    /// <remarks>Sends the draft back with a note or comments (optionally at a second of the video); the creator answers with a new version. Allowed `config.approval.maxRevisions` times per draft, then it must be approved or rejected (409). Operation drafts.request_changes: POST /api/v1/drafts/{id}/request-changes. Needs: organization token, scope publications:write.</remarks>
+    public Task<Models.ContentDraft> RequestChangesAsync(string id, Models.DraftsRequestChangesBody? body = null, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.ContentDraft>(ApiOperations.DraftsRequestChanges, [("id", id)], null, body, false, options, cancellationToken);
+
+    /// <summary>Reject a draft.</summary>
+    /// <remarks>Ends this draft with a reason the creator reads. The creator can send a different draft. Operation drafts.reject: POST /api/v1/drafts/{id}/reject. Needs: organization token, scope publications:write.</remarks>
+    public Task<Models.ContentDraft> RejectAsync(string id, Models.DraftsRejectBody? body = null, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.ContentDraft>(ApiOperations.DraftsReject, [("id", id)], null, body, false, options, cancellationToken);
 }
 
 /// <summary>Operations under <c>publications</c>.</summary>
@@ -893,6 +934,32 @@ public sealed class RulesResource
         _client.SendDataAsync<Models.RulesDeleteResponse>(ApiOperations.RulesDelete, [("id", id)], null, null, false, options, cancellationToken);
 }
 
+/// <summary>Operations under <c>webhooks</c>.</summary>
+public sealed class WebhooksResource
+{
+    private readonly ClickAmbassadorClient _client;
+
+    internal WebhooksResource(ClickAmbassadorClient client)
+    {
+        _client = client;
+    }
+
+    /// <summary>The addresses the organization's events are sent to.</summary>
+    /// <remarks>Every webhook address with the event types it receives (an empty list means all). The signing secret is shown only when the address is created. Reads only. Operation webhooks.list: GET /api/v1/webhooks. Needs: organization token, scope organization:read.</remarks>
+    public Task<IReadOnlyList<Models.WebhooksListResponseItem>> ListAsync(RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<IReadOnlyList<Models.WebhooksListResponseItem>>(ApiOperations.WebhooksList, [], null, null, false, options, cancellationToken);
+
+    /// <summary>Send the organization's events to an address.</summary>
+    /// <remarks>From now on every event of the organization's campaigns (or only the `events` listed) is sent as `POST` to the https address, as JSON `{id, type, data}`. Each request carries `Clickambassador-Signature: t=&lt;unix seconds&gt;,v1=&lt;hex&gt;`, where v1 is HMAC-SHA256 of `&lt;t&gt;.&lt;raw body&gt;` with the `secret` this call returns once: store it and check every request. Answer 2xx within 10 seconds; anything else is retried with growing delays up to 8 times, so the same `id` can arrive more than once. The address must be on the public internet. Ten addresses per organization. Operation webhooks.create: POST /api/v1/webhooks. Needs: organization token, scope organization:write.</remarks>
+    public Task<Models.WebhookWithSecret> CreateAsync(Models.WebhooksCreateBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.WebhookWithSecret>(ApiOperations.WebhooksCreate, [], null, body, false, options, cancellationToken);
+
+    /// <summary>Stop sending events to an address.</summary>
+    /// <remarks>Removes the address; events already queued for it are dropped. 404 when it is not the organization's. Operation webhooks.delete: DELETE /api/v1/webhooks/{id}. Needs: organization token, scope organization:write. Destructive: deletes or irreversibly ends something.</remarks>
+    public Task<Models.WebhooksDeleteResponse> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.WebhooksDeleteResponse>(ApiOperations.WebhooksDelete, [("id", id)], null, null, false, options, cancellationToken);
+}
+
 /// <summary>Operations under <c>assets</c>.</summary>
 public sealed class AssetsResource
 {
@@ -914,9 +981,14 @@ public sealed class AssetsResource
         Paginator.AllAsync<Models.AssetsListResponse, Models.Asset>(_client, ApiOperations.AssetsList, [], query?.ToQuery(), options, cancellationToken);
 
     /// <summary>Add an asset by its address.</summary>
-    /// <remarks>Adds a file or a piece of copy to the library, or to one campaign when `campaignId` is given; creators with access see it at once. The asset is linked by URL. Free. Operation assets.create: POST /api/v1/assets. Needs: organization token, scope content:write.</remarks>
+    /// <remarks>Adds a file or a piece of copy to the library, or to one campaign when `campaignId` is given; creators with access see it at once. The asset is linked by URL; to store the file here first, see assets.upload_url. Free. Operation assets.create: POST /api/v1/assets. Needs: organization token, scope content:write.</remarks>
     public Task<Models.Asset> CreateAsync(Models.AssetsCreateBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         _client.SendDataAsync<Models.Asset>(ApiOperations.AssetsCreate, [], null, body, false, options, cancellationToken);
+
+    /// <summary>Get an address to upload a file to.</summary>
+    /// <remarks>To store a file (a raw video, an image, a logo) with Click Ambassador: call this, send the file with `PUT uploadUrl` and exactly the returned `headers` within the hour, then call assets.create with the returned `url`. Nothing is listed for creators until assets.create. Answers `unsupported` on a server without file storage. Free. Operation assets.upload_url: POST /api/v1/assets/upload-url. Needs: organization token, scope content:write.</remarks>
+    public Task<Models.AssetUpload> UploadUrlAsync(Models.AssetsUploadUrlBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.AssetUpload>(ApiOperations.AssetsUploadUrl, [], null, body, false, options, cancellationToken);
 
     /// <summary>Edit an asset.</summary>
     /// <remarks>Changes the fields sent and leaves the rest. Setting `campaignId` moves the asset between the library (null) and a campaign of this organization. Operation assets.update: PATCH /api/v1/assets/{id}. Needs: organization token, scope content:write.</remarks>
@@ -1562,6 +1634,8 @@ public sealed class CreatorResource
         Campaigns = new CreatorCampaignsResource(client);
         Participations = new CreatorParticipationsResource(client);
         Invitations = new CreatorInvitationsResource(client);
+        Drafts = new CreatorDraftsResource(client);
+        Uploads = new CreatorUploadsResource(client);
         Publications = new CreatorPublicationsResource(client);
         Analytics = new CreatorAnalyticsResource(client);
         Balance = new CreatorBalanceResource(client);
@@ -1587,6 +1661,12 @@ public sealed class CreatorResource
 
     /// <summary>Operations under <c>creator.invitations</c>.</summary>
     public CreatorInvitationsResource Invitations { get; }
+
+    /// <summary>Operations under <c>creator.drafts</c>.</summary>
+    public CreatorDraftsResource Drafts { get; }
+
+    /// <summary>Operations under <c>creator.uploads</c>.</summary>
+    public CreatorUploadsResource Uploads { get; }
 
     /// <summary>Operations under <c>creator.publications</c>.</summary>
     public CreatorPublicationsResource Publications { get; }
@@ -1742,6 +1822,58 @@ public sealed class CreatorInvitationsResource
     /// <remarks>Joins the campaign an invitation link leads to, as this creator. Refused when the invitation expired, was revoked, or was sent to a different creator or email address; an open link still checks the campaign's requirements. Repeating it returns the same participation. To decline, do nothing (or creator.participations.withdraw for an invitation already listed in creator.campaigns.list). Operation creator.invitations.accept: POST /api/v1/creator/invitations/{token}/accept. Needs: creator token, scope applications:write.</remarks>
     public Task<Models.CreatorParticipation> AcceptAsync(string token, bool dryRun = false, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
         _client.SendDataAsync<Models.CreatorParticipation>(ApiOperations.CreatorInvitationsAccept, [("token", token)], null, null, dryRun, options, cancellationToken);
+}
+
+/// <summary>Operations under <c>creator.drafts</c>.</summary>
+public sealed class CreatorDraftsResource
+{
+    private readonly ClickAmbassadorClient _client;
+
+    internal CreatorDraftsResource(ClickAmbassadorClient client)
+    {
+        _client = client;
+    }
+
+    /// <summary>The creator's drafts and what the business answered.</summary>
+    /// <remarks>Drafts sent for approval before posting, newest first, with every version, the reviewer's notes and the brief checks. Filter by campaign. Reads only. Operation creator.drafts.list: GET /api/v1/creator/drafts. Needs: creator token, scope content:read.</remarks>
+    public Task<Models.CreatorDraftsListResponse> ListAsync(Models.CreatorDraftsListParams? query = null, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendAsync<Models.CreatorDraftsListResponse>(ApiOperations.CreatorDraftsList, [], query?.ToQuery(), null, false, options, cancellationToken);
+
+    /// <summary>The creator's drafts and what the business answered: every row, fetching pages as needed.</summary>
+    /// <remarks>Drafts sent for approval before posting, newest first, with every version, the reviewer's notes and the brief checks. Filter by campaign. Reads only. Operation creator.drafts.list: GET /api/v1/creator/drafts. Needs: creator token, scope content:read.</remarks>
+    public IAsyncEnumerable<Models.CreatorDraft> ListAllAsync(Models.CreatorDraftsListParams? query = null, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        Paginator.AllAsync<Models.CreatorDraftsListResponse, Models.CreatorDraft>(_client, ApiOperations.CreatorDraftsList, [], query?.ToQuery(), options, cancellationToken);
+
+    /// <summary>Send a draft for approval before posting.</summary>
+    /// <remarks>For a clipping campaign that approves content first (its config `approval.content` is `first_post` or `every_post`; 422 otherwise). The business approves it, asks for changes or rejects it; a campaign with a review deadline approves it by itself when the business does not answer in time. Once `status` is `approved`, post the clip and call creator.publications.submit with `draftId`. Operation creator.drafts.submit: POST /api/v1/creator/drafts. Needs: creator token, scope content:write.</remarks>
+    public Task<Models.CreatorDraft> SubmitAsync(Models.CreatorDraftsSubmitBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.CreatorDraft>(ApiOperations.CreatorDraftsSubmit, [], null, body, false, options, cancellationToken);
+
+    /// <summary>One draft with every version and answer.</summary>
+    /// <remarks>The draft, its rounds and its brief checks. Reads only. Operation creator.drafts.get: GET /api/v1/creator/drafts/{id}. Needs: creator token, scope content:read.</remarks>
+    public Task<Models.CreatorDraft> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.CreatorDraft>(ApiOperations.CreatorDraftsGet, [("id", id)], null, null, false, options, cancellationToken);
+
+    /// <summary>Answer a change request with a new version.</summary>
+    /// <remarks>Only for a draft whose `status` is `changes_requested` (409 otherwise): stores the new version next to the earlier ones and puts the draft back in the review queue. Operation creator.drafts.revise: POST /api/v1/creator/drafts/{id}/revise. Needs: creator token, scope content:write.</remarks>
+    public Task<Models.CreatorDraft> ReviseAsync(string id, Models.CreatorDraftsReviseBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.CreatorDraft>(ApiOperations.CreatorDraftsRevise, [("id", id)], null, body, false, options, cancellationToken);
+}
+
+/// <summary>Operations under <c>creator.uploads</c>.</summary>
+public sealed class CreatorUploadsResource
+{
+    private readonly ClickAmbassadorClient _client;
+
+    internal CreatorUploadsResource(ClickAmbassadorClient client)
+    {
+        _client = client;
+    }
+
+    /// <summary>Get an address to upload a file to.</summary>
+    /// <remarks>For a draft video or an application sample: call this, send the file with `PUT uploadUrl` and exactly the returned `headers` within the hour, then use the returned `url` in creator.drafts.submit or as the answer to a file question. Answers `unsupported` on a server without file storage; use an unlisted link then. Operation creator.uploads.create: POST /api/v1/creator/uploads. Needs: creator token, scope content:write.</remarks>
+    public Task<Models.CreatorUpload> CreateAsync(Models.CreatorUploadsCreateBody body, RequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        _client.SendDataAsync<Models.CreatorUpload>(ApiOperations.CreatorUploadsCreate, [], null, body, false, options, cancellationToken);
 }
 
 /// <summary>Operations under <c>creator.publications</c>.</summary>
@@ -2448,6 +2580,7 @@ public sealed partial class ClickAmbassadorClient
         Campaigns = new CampaignsResource(this);
         Participations = new ParticipationsResource(this);
         Invitations = new InvitationsResource(this);
+        Drafts = new DraftsResource(this);
         Publications = new PublicationsResource(this);
         Conversions = new ConversionsResource(this);
         Earnings = new EarningsResource(this);
@@ -2459,6 +2592,7 @@ public sealed partial class ClickAmbassadorClient
         CreatorLists = new CreatorListsResource(this);
         SavedSearches = new SavedSearchesResource(this);
         Rules = new RulesResource(this);
+        Webhooks = new WebhooksResource(this);
         Assets = new AssetsResource(this);
         Conversations = new ConversationsResource(this);
         Messages = new MessagesResource(this);
@@ -2506,6 +2640,9 @@ public sealed partial class ClickAmbassadorClient
     /// <summary>Operations under <c>invitations</c>.</summary>
     public InvitationsResource Invitations { get; private set; } = null!;
 
+    /// <summary>Operations under <c>drafts</c>.</summary>
+    public DraftsResource Drafts { get; private set; } = null!;
+
     /// <summary>Operations under <c>publications</c>.</summary>
     public PublicationsResource Publications { get; private set; } = null!;
 
@@ -2538,6 +2675,9 @@ public sealed partial class ClickAmbassadorClient
 
     /// <summary>Operations under <c>rules</c>.</summary>
     public RulesResource Rules { get; private set; } = null!;
+
+    /// <summary>Operations under <c>webhooks</c>.</summary>
+    public WebhooksResource Webhooks { get; private set; } = null!;
 
     /// <summary>Operations under <c>assets</c>.</summary>
     public AssetsResource Assets { get; private set; } = null!;
