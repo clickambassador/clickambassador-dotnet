@@ -7,7 +7,7 @@ the dashboard is one typed method here.
 
 - .NET 8 and later. `HttpClient` + `System.Text.Json` source generation: no reflection, trimming- and AOT-compatible.
 - Async everywhere with `CancellationToken`; `IAsyncEnumerable` for lists; nullable reference types.
-- All 280 operations, generated from the API's OpenAPI document (version 1.0.0, vendored in `openapi/openapi.json`).
+- All 279 operations, generated from the API's OpenAPI document (version 1.0.0, vendored in `openapi/openapi.json`).
 - Retries, idempotency keys, typed exceptions, pagination and dry runs built in.
 - Money is integer cents (`long`) everywhere. Never floats.
 
@@ -16,18 +16,18 @@ the dashboard is one typed method here.
 Today, from the GitHub Release (the package is attached to every release):
 
 ```sh
-gh release download v0.1.1 --repo clickambassador/clickambassador-dotnet --pattern '*.nupkg' --dir ./packages
-dotnet add package ClickAmbassador --version 0.1.1 --source ./packages
+gh release download v0.1.2 --repo clickambassador/clickambassador-dotnet --pattern '*.nupkg' --dir ./packages
+dotnet add package ClickAmbassador --version 0.1.2 --source ./packages
 ```
 
 Or from GitHub Packages (NuGet needs a GitHub token with `read:packages` even for public packages):
 
 ```sh
 dotnet nuget add source https://nuget.pkg.github.com/clickambassador/index.json --name clickambassador --username YOUR_GITHUB_USER --password YOUR_GITHUB_TOKEN --store-password-in-clear-text
-dotnet add package ClickAmbassador --version 0.1.1
+dotnet add package ClickAmbassador --version 0.1.2
 ```
 
-Or as source: `git submodule add https://github.com/clickambassador/clickambassador-dotnet` (pin the `v0.1.1` tag) and
+Or as source: `git submodule add https://github.com/clickambassador/clickambassador-dotnet` (pin the `v0.1.2` tag) and
 reference `src/ClickAmbassador/ClickAmbassador.csproj`.
 
 Once published to nuget.org:
@@ -234,7 +234,7 @@ to a GitHub Release, pushes it to GitHub Packages, and publishes to nuget.org wh
 
 Without the secret the nuget.org step is skipped with a notice and the release still succeeds.
 
-Verify a release artifact: `gh attestation verify ClickAmbassador.0.1.1.nupkg --repo clickambassador/clickambassador-dotnet`.
+Verify a release artifact: `gh attestation verify ClickAmbassador.0.1.2.nupkg --repo clickambassador/clickambassador-dotnet`.
 
 ## Links
 

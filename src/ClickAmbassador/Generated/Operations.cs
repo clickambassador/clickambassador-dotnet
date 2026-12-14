@@ -266,7 +266,7 @@ public static class ApiOperations
     /// <summary><c>exports.get</c>: Export one dataset of the organization as CSV.</summary>
     public static readonly Operation ExportsGet = new("exports.get", "GET", "/api/v1/exports/{dataset}", "business", ["analytics:read"], false, true, false, false, false, false, PaginationStyle.None);
 
-    /// <summary><c>exports.create</c>: Export datasets as download links, or push them to the organization's bucket now.</summary>
+    /// <summary><c>exports.create</c>: Export datasets as download links, or push them to the organization's bucket or BigQuery dataset now.</summary>
     public static readonly Operation ExportsCreate = new("exports.create", "POST", "/api/v1/exports", "business", ["analytics:read"], true, false, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>exports.bucket.set</c>: Save the organization's own bucket for the weekly data push.</summary>
@@ -274,6 +274,12 @@ public static class ApiOperations
 
     /// <summary><c>exports.bucket.remove</c>: Forget the organization's bucket and stop the weekly push.</summary>
     public static readonly Operation ExportsBucketRemove = new("exports.bucket.remove", "DELETE", "/api/v1/exports/bucket", "business", ["organization:write"], true, true, true, false, true, false, PaginationStyle.None);
+
+    /// <summary><c>exports.bigquery.set</c>: Save the organization's BigQuery dataset for the weekly data load.</summary>
+    public static readonly Operation ExportsBigquerySet = new("exports.bigquery.set", "PUT", "/api/v1/exports/bigquery", "business", ["organization:write"], true, true, false, false, true, false, PaginationStyle.None);
+
+    /// <summary><c>exports.bigquery.remove</c>: Forget the organization's BigQuery dataset and stop the weekly load.</summary>
+    public static readonly Operation ExportsBigqueryRemove = new("exports.bigquery.remove", "DELETE", "/api/v1/exports/bigquery", "business", ["organization:write"], true, true, true, false, true, false, PaginationStyle.None);
 
     /// <summary><c>creators.search</c>: Search creators.</summary>
     public static readonly Operation CreatorsSearch = new("creators.search", "GET", "/api/v1/creators", "business", ["creators:read"], false, true, false, false, false, false, PaginationStyle.Page);
@@ -510,7 +516,7 @@ public static class ApiOperations
     public static readonly Operation OrganizationPageAnalytics = new("organization.page.analytics", "GET", "/api/v1/organization/page/analytics", "business", ["analytics:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>organization.verification.start</c>: Start verifying the organization by its website's domain.</summary>
-    public static readonly Operation OrganizationVerificationStart = new("organization.verification.start", "POST", "/api/v1/organization/verification", "business", ["organization:write"], true, true, false, false, true, false, PaginationStyle.None);
+    public static readonly Operation OrganizationVerificationStart = new("organization.verification.start", "POST", "/api/v1/organization/verification", "business", ["organization:write"], true, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>organization.verification.check</c>: Look for the verification record and verify the organization.</summary>
     public static readonly Operation OrganizationVerificationCheck = new("organization.verification.check", "POST", "/api/v1/organization/verification/check", "business", ["organization:write"], true, true, false, false, false, false, PaginationStyle.None);
@@ -583,15 +589,6 @@ public static class ApiOperations
 
     /// <summary><c>social_accounts.verification.check</c>: Check the bio for the verification code.</summary>
     public static readonly Operation SocialAccountsVerificationCheck = new("social_accounts.verification.check", "POST", "/api/v1/creator/social-accounts/{id}/verification/check", "creator", ["profile:write"], true, true, false, false, false, false, PaginationStyle.None);
-
-    /// <summary><c>social_accounts.message_code.send</c>: Send a code to the account as a direct message.</summary>
-    public static readonly Operation SocialAccountsMessageCodeSend = new("social_accounts.message_code.send", "POST", "/api/v1/creator/social-accounts/{id}/message-code", "creator", ["profile:write"], true, false, false, false, false, false, PaginationStyle.None);
-
-    /// <summary><c>social_accounts.message_code.confirm</c>: Confirm the code received by direct message.</summary>
-    public static readonly Operation SocialAccountsMessageCodeConfirm = new("social_accounts.message_code.confirm", "POST", "/api/v1/creator/social-accounts/{id}/message-code/confirm", "creator", ["profile:write"], true, true, false, false, false, false, PaginationStyle.None);
-
-    /// <summary><c>social_accounts.connect.start</c>: Start connecting an account by signing in with the platform.</summary>
-    public static readonly Operation SocialAccountsConnectStart = new("social_accounts.connect.start", "POST", "/api/v1/creator/social-accounts/connect", "creator", ["profile:write"], true, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>saved_answers.list</c>: The creator's reusable application answers.</summary>
     public static readonly Operation SavedAnswersList = new("saved_answers.list", "GET", "/api/v1/creator/saved-answers", "creator", ["profile:read"], false, true, false, false, false, false, PaginationStyle.None);
@@ -940,6 +937,8 @@ public static class ApiOperations
         ExportsCreate,
         ExportsBucketSet,
         ExportsBucketRemove,
+        ExportsBigquerySet,
+        ExportsBigqueryRemove,
         CreatorsSearch,
         CreatorsGet,
         CreatorsNotesUpdate,
@@ -1043,9 +1042,6 @@ public static class ApiOperations
         SocialAccountsRemove,
         SocialAccountsVerificationStart,
         SocialAccountsVerificationCheck,
-        SocialAccountsMessageCodeSend,
-        SocialAccountsMessageCodeConfirm,
-        SocialAccountsConnectStart,
         SavedAnswersList,
         SavedAnswersCreate,
         SavedAnswersUpdate,

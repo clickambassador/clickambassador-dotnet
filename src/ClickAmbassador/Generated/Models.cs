@@ -145,10 +145,15 @@ public sealed record CampaignsCreateBody : IExplicitNulls
     private string? _brandId;
     private bool _brandIdSet;
 
-    /// <summary>One of: `public`, `application`, `invite_only`.</summary>
+    /// <summary>Who may join. After publishing it can only be tightened: public to application or invite_only, application to invite_only. One of: `public`, `application`, `invite_only`.</summary>
     [JsonPropertyName("accessMode")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? AccessMode { get; init; }
+
+    /// <summary>Default true. False keeps the campaign out of the marketplace, search, recommendations, the company page and the sitemap, while it runs as before: its address and invite links still open it, and linked campaigns still enter creators in it. A referral program that is part of a listed clipping campaign (campaigns.referral.link) is never listed on its own, whatever this says: it is shown inside that campaign.</summary>
+    [JsonPropertyName("listed")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Listed { get; init; }
 
     /// <summary>RFC 3339 timestamp. Set it to null to clear the value; leave it unset to keep it.</summary>
     [JsonPropertyName("startsAt")]
@@ -451,10 +456,15 @@ public sealed record CampaignsUpdateBody : IExplicitNulls
     private string? _brandId;
     private bool _brandIdSet;
 
-    /// <summary>One of: `public`, `application`, `invite_only`.</summary>
+    /// <summary>Who may join. After publishing it can only be tightened: public to application or invite_only, application to invite_only. One of: `public`, `application`, `invite_only`.</summary>
     [JsonPropertyName("accessMode")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? AccessMode { get; init; }
+
+    /// <summary>Default true. False keeps the campaign out of the marketplace, search, recommendations, the company page and the sitemap, while it runs as before: its address and invite links still open it, and linked campaigns still enter creators in it. A referral program that is part of a listed clipping campaign (campaigns.referral.link) is never listed on its own, whatever this says: it is shown inside that campaign.</summary>
+    [JsonPropertyName("listed")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Listed { get; init; }
 
     /// <summary>RFC 3339 timestamp. Set it to null to clear the value; leave it unset to keep it.</summary>
     [JsonPropertyName("startsAt")]
@@ -746,10 +756,15 @@ public sealed record CampaignsDiffBody : IExplicitNulls
     private string? _brandId;
     private bool _brandIdSet;
 
-    /// <summary>One of: `public`, `application`, `invite_only`.</summary>
+    /// <summary>Who may join. After publishing it can only be tightened: public to application or invite_only, application to invite_only. One of: `public`, `application`, `invite_only`.</summary>
     [JsonPropertyName("accessMode")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? AccessMode { get; init; }
+
+    /// <summary>Default true. False keeps the campaign out of the marketplace, search, recommendations, the company page and the sitemap, while it runs as before: its address and invite links still open it, and linked campaigns still enter creators in it. A referral program that is part of a listed clipping campaign (campaigns.referral.link) is never listed on its own, whatever this says: it is shown inside that campaign.</summary>
+    [JsonPropertyName("listed")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Listed { get; init; }
 
     /// <summary>RFC 3339 timestamp. Set it to null to clear the value; leave it unset to keep it.</summary>
     [JsonPropertyName("startsAt")]
@@ -830,10 +845,15 @@ public sealed record CampaignsDiffBody : IExplicitNulls
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public long? BudgetCents { get; init; }
 
-    /// <summary>The whole listing, as campaigns.listing.update takes it.</summary>
+    /// <summary>The whole listing, as campaigns.listing.update takes it; with `partial`, the fields of it to compare.</summary>
     [JsonPropertyName("listing")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CampaignsDiffBodyListing? Listing { get; init; }
+
+    /// <summary>Compare only the fields present in the document, at every depth of `config`, `eligibility`, `brief` and `listing`.</summary>
+    [JsonPropertyName("partial")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Partial { get; init; }
 
     bool IExplicitNulls.IsSet(string jsonName) => jsonName switch
     {
@@ -1005,7 +1025,7 @@ public sealed record CampaignsDiffBodyBrief
     public IReadOnlyList<string>? ExampleUrls { get; init; }
 }
 
-/// <summary>The whole listing, as campaigns.listing.update takes it</summary>
+/// <summary>The whole listing, as campaigns.listing.update takes it; with `partial`, the fields of it to compare</summary>
 public sealed record CampaignsDiffBodyListing
 {
     [JsonPropertyName("sections")]
@@ -1016,6 +1036,16 @@ public sealed record CampaignsDiffBodyListing
     [JsonPropertyName("language")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Language { get; init; }
+
+    /// <summary>The listing's title on cards and the campaign page, in place of the campaign name.</summary>
+    [JsonPropertyName("headline")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Headline { get; init; }
+
+    /// <summary>The listing's description on cards and the campaign page, in place of the campaign description.</summary>
+    [JsonPropertyName("summary")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Summary { get; init; }
 
     /// <summary>The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine.</summary>
     [JsonPropertyName("translations")]
@@ -1172,7 +1202,7 @@ public sealed record CampaignsTermsUpdateBodyConfig
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, long>? CpmCentsByCountry { get; init; }
 
-    /// <summary>Which country cpmCentsByCountry reads. `profile` (the default): the country on the creator's profile. `audience`: the country most of the creator's viewers are in, where a connected account's own analytics say so (audience `verified`); a creator without verified audience figures is paid the platform or base rate, never a country rate on their own word. One of: `profile`, `audience`.</summary>
+    /// <summary>Which country cpmCentsByCountry reads. `profile` (the default): the country on the creator's profile. `audience`: the country most of the creator's viewers are in, where the platform's own analytics said so (audience `verified`; no longer read, so no creator can newly get it); a creator without verified audience figures is paid the platform or base rate, never a country rate on their own word. One of: `profile`, `audience`.</summary>
     [JsonPropertyName("countryRateBasis")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? CountryRateBasis { get; init; }
@@ -1308,7 +1338,7 @@ public sealed record CampaignsTermsUpdateBodyConfigControlsItemWhen
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public long? MaxFollowers { get; init; }
 
-    /// <summary>Whether the creator's audience figures were read from a platform's own analytics.</summary>
+    /// <summary>Whether the creator's audience figures were read from a platform's own analytics. Platform analytics are no longer read, so no creator can newly get this: only figures read from a YouTube channel earlier carry it.</summary>
     [JsonPropertyName("verifiedAudience")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? VerifiedAudience { get; init; }
@@ -1515,6 +1545,16 @@ public sealed record CampaignsListingUpdateBody
     [JsonPropertyName("language")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Language { get; init; }
+
+    /// <summary>The listing's title on cards and the campaign page, in place of the campaign name.</summary>
+    [JsonPropertyName("headline")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Headline { get; init; }
+
+    /// <summary>The listing's description on cards and the campaign page, in place of the campaign description.</summary>
+    [JsonPropertyName("summary")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Summary { get; init; }
 
     /// <summary>The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine.</summary>
     [JsonPropertyName("translations")]
@@ -1735,7 +1775,7 @@ public sealed record RateCardsSaveBody
 
     /// <summary>The shape participations.terms.set takes for that campaign type.</summary>
     [JsonPropertyName("terms")]
-    public required IReadOnlyDictionary<string, JsonElement> Terms { get; init; }
+    public required IReadOnlyDictionary<string, JsonElement?> Terms { get; init; }
 }
 
 /// <summary>InvitationsCreateBody</summary>
@@ -2092,12 +2132,12 @@ public sealed record ReportsDigestTestBody
 /// <summary>ExportsCreateBody</summary>
 public sealed record ExportsCreateBody
 {
-    /// <summary>For `link`; a bucket push always writes all four.</summary>
+    /// <summary>For `link`; a bucket push always writes all four, a BigQuery load every one that has rows.</summary>
     [JsonPropertyName("datasets")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<string>? Datasets { get; init; }
 
-    /// <summary>One of: `link`, `bucket`.</summary>
+    /// <summary>One of: `link`, `bucket`, `bigquery`.</summary>
     [JsonPropertyName("destination")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Destination { get; init; }
@@ -2130,6 +2170,23 @@ public sealed record ExportsBucketSetBody
     [JsonPropertyName("prefix")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Prefix { get; init; }
+}
+
+/// <summary>ExportsBigquerySetBody</summary>
+public sealed record ExportsBigquerySetBody
+{
+    /// <summary>The Google Cloud project id, like acme-analytics.</summary>
+    [JsonPropertyName("projectId")]
+    public required string ProjectId { get; init; }
+
+    /// <summary>The BigQuery dataset, which must exist.</summary>
+    [JsonPropertyName("dataset")]
+    public required string Dataset { get; init; }
+
+    /// <summary>The service account's key file, the JSON text as Google gave it. Required the first time.</summary>
+    [JsonPropertyName("serviceAccountKey")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ServiceAccountKey { get; init; }
 }
 
 /// <summary>CreatorsNotesUpdateBody</summary>
@@ -4320,21 +4377,6 @@ public sealed record SocialAccountsAddBody : IExplicitNulls
     };
 }
 
-/// <summary>SocialAccountsMessageCodeConfirmBody</summary>
-public sealed record SocialAccountsMessageCodeConfirmBody
-{
-    [JsonPropertyName("code")]
-    public required string Code { get; init; }
-}
-
-/// <summary>SocialAccountsConnectStartBody</summary>
-public sealed record SocialAccountsConnectStartBody
-{
-    /// <summary>One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.</summary>
-    [JsonPropertyName("platform")]
-    public required string Platform { get; init; }
-}
-
 /// <summary>SavedAnswersCreateBody</summary>
 public sealed record SavedAnswersCreateBody
 {
@@ -4641,7 +4683,7 @@ public sealed record PayoutProfileUpdateBody
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public long? MinThresholdCents { get; init; }
 
-    /// <summary>on_request: only creator.payouts.request pays. weekly: Mondays. monthly: the 1st. One of: `on_request`, `weekly`, `monthly`.</summary>
+    /// <summary>on_request (the default): earnings from every campaign wait in one balance until creator.payouts.request withdraws them. weekly: withdrawn automatically on Mondays. monthly: on the 1st. Nothing below the minimum goes out either way. One of: `on_request`, `weekly`, `monthly`.</summary>
     [JsonPropertyName("schedule")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Schedule { get; init; }
@@ -5163,11 +5205,13 @@ public sealed record AccountOrganization
     [JsonPropertyName("featuredCampaignId")]
     public required string? FeaturedCampaignId { get; init; }
 
+    /// <summary>The company page's sections, media, theme, sharing settings and brand guidelines.</summary>
     [JsonPropertyName("page")]
-    public required JsonElement Page { get; init; }
+    public required AccountOrganizationPage Page { get; init; }
 
+    /// <summary>A domain check that was started; `verifiedAt` says whether it passed.</summary>
     [JsonPropertyName("verification")]
-    public required JsonElement? Verification { get; init; }
+    public required AccountOrganizationVerification? Verification { get; init; }
 
     [JsonPropertyName("country")]
     public required string? Country { get; init; }
@@ -5199,6 +5243,255 @@ public sealed record AccountOrganization
     /// <summary>One of: `owner`, `admin`, `campaign_manager`, `recruiter`, `analyst`, `finance`, `viewer`.</summary>
     [JsonPropertyName("role")]
     public required string Role { get; init; }
+}
+
+/// <summary>The company page's sections, media, theme, sharing settings and brand guidelines</summary>
+public sealed record AccountOrganizationPage
+{
+    [JsonPropertyName("sections")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AccountOrganizationPageSections? Sections { get; init; }
+
+    /// <summary>Plain text. A blank line starts a paragraph; a line starting with `## ` is a heading.</summary>
+    [JsonPropertyName("about")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? About { get; init; }
+
+    /// <summary>Why creators work with the company: none, or 3 to 6 cards.</summary>
+    [JsonPropertyName("values")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<AccountOrganizationPageValuesItem>? Values { get; init; }
+
+    [JsonPropertyName("faq")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<AccountOrganizationPageFaqItem>? Faq { get; init; }
+
+    [JsonPropertyName("gallery")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<AccountOrganizationPageGalleryItem>? Gallery { get; init; }
+
+    /// <summary>"As seen on": where the company was written about.</summary>
+    [JsonPropertyName("press")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<AccountOrganizationPagePressItem>? Press { get; init; }
+
+    [JsonPropertyName("contact")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<AccountOrganizationPageContactItem>? Contact { get; init; }
+
+    /// <summary>Campaigns of this organization pinned to the top of the page, in this order, while they are listed.</summary>
+    [JsonPropertyName("featuredCampaignIds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? FeaturedCampaignIds { get; init; }
+
+    /// <summary>Which computed figures the page shows. Each appears only once there are enough records behind it.</summary>
+    [JsonPropertyName("stats")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Stats { get; init; }
+
+    /// <summary>A video in place of the cover: an uploaded MP4 (assets.upload_url), or a YouTube or TikTok link. URI.</summary>
+    [JsonPropertyName("videoUrl")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? VideoUrl { get; init; }
+
+    /// <summary>With the accent colour, shades the band behind the page header.</summary>
+    [JsonPropertyName("secondaryColor")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? SecondaryColor { get; init; }
+
+    /// <summary>The logo shown to visitors whose device uses a dark theme. URI.</summary>
+    [JsonPropertyName("logoDarkUrl")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? LogoDarkUrl { get; init; }
+
+    /// <summary>The point of the cover image that stays in view when it is cropped, in percent from the left and from the top.</summary>
+    [JsonPropertyName("coverFocus")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AccountOrganizationPageCoverFocus? CoverFocus { get; init; }
+
+    /// <summary>A cover cropped for phones, shown in place of the cover on screens narrower than 640 px. URI.</summary>
+    [JsonPropertyName("coverMobileUrl")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CoverMobileUrl { get; init; }
+
+    [JsonPropertyName("theme")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AccountOrganizationPageTheme? Theme { get; init; }
+
+    [JsonPropertyName("seo")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AccountOrganizationPageSeo? Seo { get; init; }
+
+    /// <summary>Brand guidelines, shown on the company page and linked from every campaign's brief.</summary>
+    [JsonPropertyName("guidelines")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AccountOrganizationPageGuidelines? Guidelines { get; init; }
+}
+
+/// <summary>AccountOrganizationPageSections</summary>
+public sealed record AccountOrganizationPageSections
+{
+    /// <summary>Sections in the order the page shows them; ones left out follow in the usual order.</summary>
+    [JsonPropertyName("order")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Order { get; init; }
+
+    /// <summary>Sections the page leaves out. `campaigns` is always shown.</summary>
+    [JsonPropertyName("hidden")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Hidden { get; init; }
+}
+
+/// <summary>AccountOrganizationPageValuesItem</summary>
+public sealed record AccountOrganizationPageValuesItem
+{
+    /// <summary>One of: `dollar`, `bolt`, `clock`, `shield`, `heart`, `star`, `users`, `chart`, `message`, `globe`.</summary>
+    [JsonPropertyName("icon")]
+    public required string Icon { get; init; }
+
+    [JsonPropertyName("title")]
+    public required string Title { get; init; }
+
+    [JsonPropertyName("text")]
+    public required string Text { get; init; }
+}
+
+/// <summary>AccountOrganizationPageFaqItem</summary>
+public sealed record AccountOrganizationPageFaqItem
+{
+    [JsonPropertyName("question")]
+    public required string Question { get; init; }
+
+    [JsonPropertyName("answer")]
+    public required string Answer { get; init; }
+}
+
+/// <summary>AccountOrganizationPageGalleryItem</summary>
+public sealed record AccountOrganizationPageGalleryItem
+{
+    /// <summary>One of: `image`, `video`.</summary>
+    [JsonPropertyName("type")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Type { get; init; }
+
+    /// <summary>An address you host, or the `url` assets.upload_url returned. A video: an uploaded file, or a YouTube or TikTok link. URI.</summary>
+    [JsonPropertyName("url")]
+    public required string Url { get; init; }
+
+    [JsonPropertyName("caption")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Caption { get; init; }
+}
+
+/// <summary>AccountOrganizationPagePressItem</summary>
+public sealed record AccountOrganizationPagePressItem
+{
+    [JsonPropertyName("name")]
+    public required string Name { get; init; }
+
+    /// <summary>URI.</summary>
+    [JsonPropertyName("url")]
+    public required string Url { get; init; }
+
+    /// <summary>URI.</summary>
+    [JsonPropertyName("logoUrl")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? LogoUrl { get; init; }
+}
+
+/// <summary>AccountOrganizationPageContactItem</summary>
+public sealed record AccountOrganizationPageContactItem
+{
+    /// <summary>Like Email or Discord.</summary>
+    [JsonPropertyName("label")]
+    public required string Label { get; init; }
+
+    /// <summary>An email address or a link. One of several shapes; see the API reference.</summary>
+    [JsonPropertyName("value")]
+    public required JsonElement Value { get; init; }
+}
+
+/// <summary>The point of the cover image that stays in view when it is cropped, in percent from the left and from the top</summary>
+public sealed record AccountOrganizationPageCoverFocus
+{
+    [JsonPropertyName("x")]
+    public required long X { get; init; }
+
+    [JsonPropertyName("y")]
+    public required long Y { get; init; }
+}
+
+/// <summary>AccountOrganizationPageTheme</summary>
+public sealed record AccountOrganizationPageTheme
+{
+    /// <summary>Corners of the page's buttons: rounded, pill or square. One of: `rounded`, `pill`, `square`.</summary>
+    [JsonPropertyName("buttons")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Buttons { get; init; }
+
+    /// <summary>How the page's headings are set in the one font the site ships: heavy (extra bold), medium (semibold) or caps (capitals). One of: `heavy`, `medium`, `caps`.</summary>
+    [JsonPropertyName("headings")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Headings { get; init; }
+}
+
+/// <summary>AccountOrganizationPageSeo</summary>
+public sealed record AccountOrganizationPageSeo
+{
+    [JsonPropertyName("title")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Title { get; init; }
+
+    [JsonPropertyName("description")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Description { get; init; }
+
+    /// <summary>The picture a shared link shows; the cover otherwise. URI.</summary>
+    [JsonPropertyName("imageUrl")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ImageUrl { get; init; }
+
+    /// <summary>Asks search engines not to list the company page.</summary>
+    [JsonPropertyName("noindex")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Noindex { get; init; }
+}
+
+/// <summary>Brand guidelines, shown on the company page and linked from every campaign's brief</summary>
+public sealed record AccountOrganizationPageGuidelines
+{
+    [JsonPropertyName("dos")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Dos { get; init; }
+
+    [JsonPropertyName("donts")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Donts { get; init; }
+
+    [JsonPropertyName("approvedClaims")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? ApprovedClaims { get; init; }
+
+    [JsonPropertyName("bannedClaims")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? BannedClaims { get; init; }
+}
+
+/// <summary>A domain check that was started; `verifiedAt` says whether it passed</summary>
+public sealed record AccountOrganizationVerification
+{
+    /// <summary>One of: `dns`.</summary>
+    [JsonPropertyName("method")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Method { get; init; }
+
+    [JsonPropertyName("domain")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Domain { get; init; }
+
+    [JsonPropertyName("token")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Token { get; init; }
 }
 
 /// <summary>TokensCreateResponse</summary>
@@ -5389,6 +5682,9 @@ public sealed record Campaign
     [JsonPropertyName("accessMode")]
     public required string AccessMode { get; init; }
 
+    [JsonPropertyName("listed")]
+    public required bool Listed { get; init; }
+
     /// <summary>RFC 3339 timestamp.</summary>
     [JsonPropertyName("startsAt")]
     public required DateTimeOffset? StartsAt { get; init; }
@@ -5403,18 +5699,21 @@ public sealed record Campaign
     [JsonPropertyName("industry")]
     public required string? Industry { get; init; }
 
+    /// <summary>Who may join. Every field is optional; an empty object lets anyone in.</summary>
     [JsonPropertyName("eligibility")]
-    public required IReadOnlyDictionary<string, JsonElement> Eligibility { get; init; }
+    public required CampaignEligibility Eligibility { get; init; }
 
-    /// <summary>Compensation and program settings. A connected program's credentials are reduced to their kind; secrets never leave the server.</summary>
+    /// <summary>Compensation and program settings, by campaign type. A connected program's credentials are reduced to their kind; secrets never leave the server. One of several shapes; see the API reference.</summary>
     [JsonPropertyName("config")]
-    public required IReadOnlyDictionary<string, JsonElement> Config { get; init; }
+    public required JsonElement Config { get; init; }
 
+    /// <summary>The creative brief creators work from. Publishing needs `objective`.</summary>
     [JsonPropertyName("brief")]
-    public required IReadOnlyDictionary<string, JsonElement> Brief { get; init; }
+    public required CampaignBrief Brief { get; init; }
 
+    /// <summary>The listing: cover, gallery, highlights, FAQ, application questions and perks (campaigns.listing.update).</summary>
     [JsonPropertyName("presentation")]
-    public required IReadOnlyDictionary<string, JsonElement> Presentation { get; init; }
+    public required CampaignPresentation Presentation { get; init; }
 
     [JsonPropertyName("currency")]
     public required string Currency { get; init; }
@@ -5455,11 +5754,284 @@ public sealed record Campaign
     public required DateTimeOffset CreatedAt { get; init; }
 }
 
+/// <summary>Who may join. Every field is optional; an empty object lets anyone in</summary>
+public sealed record CampaignEligibility
+{
+    /// <summary>ISO 3166-1 alpha-2 codes creators must be in; empty means worldwide.</summary>
+    [JsonPropertyName("countries")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Countries { get; init; }
+
+    /// <summary>Platforms a creator needs a connected account on; empty means the campaign's platforms.</summary>
+    [JsonPropertyName("platforms")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Platforms { get; init; }
+
+    /// <summary>Followers needed on one connected account; 0, null or absent means no minimum.</summary>
+    [JsonPropertyName("minFollowers")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MinFollowers { get; init; }
+
+    /// <summary>Category slugs from public.categories.list the creator must work in; empty means any.</summary>
+    [JsonPropertyName("categories")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Categories { get; init; }
+
+    /// <summary>Only creators with a verified social account.</summary>
+    [JsonPropertyName("requireVerifiedAccount")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? RequireVerifiedAccount { get; init; }
+
+    /// <summary>Public campaigns: hold joiners until a member approves them.</summary>
+    [JsonPropertyName("requireApproval")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? RequireApproval { get; init; }
+
+    /// <summary>Application campaigns: accept eligible applicants without review.</summary>
+    [JsonPropertyName("autoApprove")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? AutoApprove { get; init; }
+
+    /// <summary>The most creators the campaign holds at once (accepted or suspended). A creator who would get in while it is full is `waitlisted`, and the one waiting longest takes the next seat that frees; null or absent: no limit.</summary>
+    [JsonPropertyName("maxActiveCreators")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MaxActiveCreators { get; init; }
+}
+
+/// <summary>The creative brief creators work from. Publishing needs `objective`</summary>
+public sealed record CampaignBrief
+{
+    /// <summary>Required to publish. What the content should achieve.</summary>
+    [JsonPropertyName("objective")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Objective { get; init; }
+
+    /// <summary>Key points to get across.</summary>
+    [JsonPropertyName("messaging")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Messaging { get; init; }
+
+    /// <summary>Accounts or names every publication must mention.</summary>
+    [JsonPropertyName("requiredMentions")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? RequiredMentions { get; init; }
+
+    /// <summary>Names that must be said out loud in the video, checked against what is heard in a draft.</summary>
+    [JsonPropertyName("spokenMentions")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? SpokenMentions { get; init; }
+
+    /// <summary>Hashtags every publication must carry.</summary>
+    [JsonPropertyName("hashtags")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Hashtags { get; init; }
+
+    /// <summary>Things creators must not say.</summary>
+    [JsonPropertyName("prohibitedClaims")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? ProhibitedClaims { get; init; }
+
+    /// <summary>Content angles creators pick from when they send a draft or a clip, each with its own hooks, beats, examples and optionally its own rate. A plain string is an angle of that name and nothing more.</summary>
+    [JsonPropertyName("angles")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<JsonElement>? Angles { get; init; }
+
+    /// <summary>How long a clip should be, like 15 to 45 seconds.</summary>
+    [JsonPropertyName("lengthGuidance")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? LengthGuidance { get; init; }
+
+    /// <summary>Shortest clip accepted, in seconds; drafts are checked against it.</summary>
+    [JsonPropertyName("minSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MinSeconds { get; init; }
+
+    /// <summary>Longest clip accepted, in seconds; drafts are checked against it.</summary>
+    [JsonPropertyName("maxSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MaxSeconds { get; init; }
+
+    /// <summary>The frame a clip must have; drafts are checked against it. One of: `9:16`, `16:9`, `1:1`, `4:5`.</summary>
+    [JsonPropertyName("aspectRatio")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AspectRatio { get; init; }
+
+    /// <summary>Captions, format, watermark and similar rules.</summary>
+    [JsonPropertyName("editingRequirements")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? EditingRequirements { get; init; }
+
+    /// <summary>A note per platform, keyed by platform name.</summary>
+    [JsonPropertyName("platformNotes")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, string>? PlatformNotes { get; init; }
+
+    /// <summary>The ad disclosure creators must use, like #ad.</summary>
+    [JsonPropertyName("disclosure")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Disclosure { get; init; }
+
+    /// <summary>How and when to post.</summary>
+    [JsonPropertyName("publicationInstructions")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? PublicationInstructions { get; init; }
+
+    /// <summary>Links to content that shows the style wanted.</summary>
+    [JsonPropertyName("exampleUrls")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? ExampleUrls { get; init; }
+}
+
+/// <summary>The listing: cover, gallery, highlights, FAQ, application questions and perks (campaigns.listing.update)</summary>
+public sealed record CampaignPresentation
+{
+    [JsonPropertyName("sections")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CampaignPresentationSections? Sections { get; init; }
+
+    /// <summary>The language the listing's own text is written in.</summary>
+    [JsonPropertyName("language")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Language { get; init; }
+
+    /// <summary>The listing's title on cards and the campaign page, in place of the campaign name.</summary>
+    [JsonPropertyName("headline")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Headline { get; init; }
+
+    /// <summary>The listing's description on cards and the campaign page, in place of the campaign description.</summary>
+    [JsonPropertyName("summary")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Summary { get; init; }
+
+    /// <summary>The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine.</summary>
+    [JsonPropertyName("translations")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, CampaignPresentationTranslationsValue>? Translations { get; init; }
+
+    /// <summary>URI.</summary>
+    [JsonPropertyName("coverUrl")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CoverUrl { get; init; }
+
+    /// <summary>Pictures and videos of the listing. Each is an image address, or {url, type, caption}: an address you host or the `url` assets.upload_url returned; a video is an uploaded file or a YouTube or TikTok link.</summary>
+    [JsonPropertyName("gallery")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<JsonElement>? Gallery { get; init; }
+
+    /// <summary>Counts the listing shows, computed from records: creators (accepted creators), clips (verified publications), paid (paid out to creators). Each appears once it is above zero.</summary>
+    [JsonPropertyName("liveStats")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? LiveStats { get; init; }
+
+    [JsonPropertyName("highlights")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Highlights { get; init; }
+
+    [JsonPropertyName("faq")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<CampaignPresentationFaqItem>? Faq { get; init; }
+
+    [JsonPropertyName("questions")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<CampaignPresentationQuestionsItem>? Questions { get; init; }
+
+    [JsonPropertyName("welcomeMessage")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? WelcomeMessage { get; init; }
+
+    [JsonPropertyName("perks")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Perks { get; init; }
+}
+
+/// <summary>CampaignPresentationSections</summary>
+public sealed record CampaignPresentationSections
+{
+    /// <summary>Sections in the order the listing shows them; ones left out follow in the usual order.</summary>
+    [JsonPropertyName("order")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Order { get; init; }
+
+    /// <summary>Sections the listing leaves out. `pay`, `brief` and `eligibility` are always shown. `clips`: example clips, the campaign's most viewed verified clips of creators who agreed to be shown.</summary>
+    [JsonPropertyName("hidden")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Hidden { get; init; }
+}
+
+/// <summary>CampaignPresentationTranslationsValue</summary>
+public sealed record CampaignPresentationTranslationsValue
+{
+    /// <summary>The listing's title, in place of the campaign name.</summary>
+    [JsonPropertyName("headline")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Headline { get; init; }
+
+    /// <summary>In place of the campaign description.</summary>
+    [JsonPropertyName("summary")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Summary { get; init; }
+
+    [JsonPropertyName("highlights")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Highlights { get; init; }
+
+    [JsonPropertyName("faq")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<CampaignPresentationTranslationsValueFaqItem>? Faq { get; init; }
+}
+
+/// <summary>CampaignPresentationTranslationsValueFaqItem</summary>
+public sealed record CampaignPresentationTranslationsValueFaqItem
+{
+    [JsonPropertyName("question")]
+    public required string Question { get; init; }
+
+    [JsonPropertyName("answer")]
+    public required string Answer { get; init; }
+}
+
+/// <summary>CampaignPresentationFaqItem</summary>
+public sealed record CampaignPresentationFaqItem
+{
+    [JsonPropertyName("question")]
+    public required string Question { get; init; }
+
+    [JsonPropertyName("answer")]
+    public required string Answer { get; init; }
+}
+
+/// <summary>CampaignPresentationQuestionsItem</summary>
+public sealed record CampaignPresentationQuestionsItem
+{
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+
+    [JsonPropertyName("label")]
+    public required string Label { get; init; }
+
+    /// <summary>One of: `short_text`, `long_text`, `single_choice`, `link`, `file`.</summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; init; }
+
+    [JsonPropertyName("options")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Options { get; init; }
+
+    [JsonPropertyName("required")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Required { get; init; }
+}
+
 /// <summary>CampaignsGetResponse</summary>
 public sealed record CampaignsGetResponse
 {
     [JsonPropertyName("campaign")]
     public required Campaign Campaign { get; init; }
+
+    /// <summary>On an ambassador campaign: the listed clipping campaign that enters its creators in this program (campaigns.referral.link). While set, the marketplace shows this program inside that campaign and not as its own card; its address still opens. Null otherwise. UUID.</summary>
+    [JsonPropertyName("partOf")]
+    public required string? PartOf { get; init; }
 
     [JsonPropertyName("brand")]
     public required Brand? Brand { get; init; }
@@ -5546,7 +6118,7 @@ public sealed record CampaignDiff
 /// <summary>CampaignDiffChangesItem</summary>
 public sealed record CampaignDiffChangesItem
 {
-    /// <summary>`name`, or `config.cpmCents` for a field of an object.</summary>
+    /// <summary>`name`, or `config.cpmCents` for a field of an object; deeper with `partial`, like `config.cpmCentsByPlatform.tiktok`.</summary>
     [JsonPropertyName("path")]
     public required string Path { get; init; }
 
@@ -5647,9 +6219,9 @@ public sealed record CampaignTermsVersion
     [JsonPropertyName("version")]
     public required long Version { get; init; }
 
-    /// <summary>The whole campaign config as of this version.</summary>
+    /// <summary>The whole campaign config as of this version. One of several shapes; see the API reference.</summary>
     [JsonPropertyName("config")]
-    public required IReadOnlyDictionary<string, JsonElement> Config { get; init; }
+    public required JsonElement Config { get; init; }
 
     /// <summary>`initial`: the terms the campaign was published with. `edit`: changed while nobody had joined. `raise`: better for creators, in force at once. `cut`: in force after its notice period. One of: `initial`, `edit`, `raise`, `cut`.</summary>
     [JsonPropertyName("kind")]
@@ -5722,6 +6294,9 @@ public sealed record CampaignsReferralLinkResponse
     [JsonPropertyName("accessMode")]
     public required string AccessMode { get; init; }
 
+    [JsonPropertyName("listed")]
+    public required bool Listed { get; init; }
+
     /// <summary>RFC 3339 timestamp.</summary>
     [JsonPropertyName("startsAt")]
     public required DateTimeOffset? StartsAt { get; init; }
@@ -5736,18 +6311,21 @@ public sealed record CampaignsReferralLinkResponse
     [JsonPropertyName("industry")]
     public required string? Industry { get; init; }
 
+    /// <summary>Who may join. Every field is optional; an empty object lets anyone in.</summary>
     [JsonPropertyName("eligibility")]
-    public required IReadOnlyDictionary<string, JsonElement> Eligibility { get; init; }
+    public required CampaignsReferralLinkResponseEligibility Eligibility { get; init; }
 
-    /// <summary>Compensation and program settings. A connected program's credentials are reduced to their kind; secrets never leave the server.</summary>
+    /// <summary>Compensation and program settings, by campaign type. A connected program's credentials are reduced to their kind; secrets never leave the server. One of several shapes; see the API reference.</summary>
     [JsonPropertyName("config")]
-    public required IReadOnlyDictionary<string, JsonElement> Config { get; init; }
+    public required JsonElement Config { get; init; }
 
+    /// <summary>The creative brief creators work from. Publishing needs `objective`.</summary>
     [JsonPropertyName("brief")]
-    public required IReadOnlyDictionary<string, JsonElement> Brief { get; init; }
+    public required CampaignsReferralLinkResponseBrief Brief { get; init; }
 
+    /// <summary>The listing: cover, gallery, highlights, FAQ, application questions and perks (campaigns.listing.update).</summary>
     [JsonPropertyName("presentation")]
-    public required IReadOnlyDictionary<string, JsonElement> Presentation { get; init; }
+    public required CampaignsReferralLinkResponsePresentation Presentation { get; init; }
 
     [JsonPropertyName("currency")]
     public required string Currency { get; init; }
@@ -5796,6 +6374,275 @@ public sealed record CampaignsReferralLinkResponse
     public required long AlreadyIn { get; init; }
 }
 
+/// <summary>Who may join. Every field is optional; an empty object lets anyone in</summary>
+public sealed record CampaignsReferralLinkResponseEligibility
+{
+    /// <summary>ISO 3166-1 alpha-2 codes creators must be in; empty means worldwide.</summary>
+    [JsonPropertyName("countries")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Countries { get; init; }
+
+    /// <summary>Platforms a creator needs a connected account on; empty means the campaign's platforms.</summary>
+    [JsonPropertyName("platforms")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Platforms { get; init; }
+
+    /// <summary>Followers needed on one connected account; 0, null or absent means no minimum.</summary>
+    [JsonPropertyName("minFollowers")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MinFollowers { get; init; }
+
+    /// <summary>Category slugs from public.categories.list the creator must work in; empty means any.</summary>
+    [JsonPropertyName("categories")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Categories { get; init; }
+
+    /// <summary>Only creators with a verified social account.</summary>
+    [JsonPropertyName("requireVerifiedAccount")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? RequireVerifiedAccount { get; init; }
+
+    /// <summary>Public campaigns: hold joiners until a member approves them.</summary>
+    [JsonPropertyName("requireApproval")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? RequireApproval { get; init; }
+
+    /// <summary>Application campaigns: accept eligible applicants without review.</summary>
+    [JsonPropertyName("autoApprove")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? AutoApprove { get; init; }
+
+    /// <summary>The most creators the campaign holds at once (accepted or suspended). A creator who would get in while it is full is `waitlisted`, and the one waiting longest takes the next seat that frees; null or absent: no limit.</summary>
+    [JsonPropertyName("maxActiveCreators")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MaxActiveCreators { get; init; }
+}
+
+/// <summary>The creative brief creators work from. Publishing needs `objective`</summary>
+public sealed record CampaignsReferralLinkResponseBrief
+{
+    /// <summary>Required to publish. What the content should achieve.</summary>
+    [JsonPropertyName("objective")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Objective { get; init; }
+
+    /// <summary>Key points to get across.</summary>
+    [JsonPropertyName("messaging")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Messaging { get; init; }
+
+    /// <summary>Accounts or names every publication must mention.</summary>
+    [JsonPropertyName("requiredMentions")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? RequiredMentions { get; init; }
+
+    /// <summary>Names that must be said out loud in the video, checked against what is heard in a draft.</summary>
+    [JsonPropertyName("spokenMentions")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? SpokenMentions { get; init; }
+
+    /// <summary>Hashtags every publication must carry.</summary>
+    [JsonPropertyName("hashtags")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Hashtags { get; init; }
+
+    /// <summary>Things creators must not say.</summary>
+    [JsonPropertyName("prohibitedClaims")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? ProhibitedClaims { get; init; }
+
+    /// <summary>Content angles creators pick from when they send a draft or a clip, each with its own hooks, beats, examples and optionally its own rate. A plain string is an angle of that name and nothing more.</summary>
+    [JsonPropertyName("angles")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<JsonElement>? Angles { get; init; }
+
+    /// <summary>How long a clip should be, like 15 to 45 seconds.</summary>
+    [JsonPropertyName("lengthGuidance")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? LengthGuidance { get; init; }
+
+    /// <summary>Shortest clip accepted, in seconds; drafts are checked against it.</summary>
+    [JsonPropertyName("minSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MinSeconds { get; init; }
+
+    /// <summary>Longest clip accepted, in seconds; drafts are checked against it.</summary>
+    [JsonPropertyName("maxSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MaxSeconds { get; init; }
+
+    /// <summary>The frame a clip must have; drafts are checked against it. One of: `9:16`, `16:9`, `1:1`, `4:5`.</summary>
+    [JsonPropertyName("aspectRatio")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AspectRatio { get; init; }
+
+    /// <summary>Captions, format, watermark and similar rules.</summary>
+    [JsonPropertyName("editingRequirements")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? EditingRequirements { get; init; }
+
+    /// <summary>A note per platform, keyed by platform name.</summary>
+    [JsonPropertyName("platformNotes")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, string>? PlatformNotes { get; init; }
+
+    /// <summary>The ad disclosure creators must use, like #ad.</summary>
+    [JsonPropertyName("disclosure")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Disclosure { get; init; }
+
+    /// <summary>How and when to post.</summary>
+    [JsonPropertyName("publicationInstructions")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? PublicationInstructions { get; init; }
+
+    /// <summary>Links to content that shows the style wanted.</summary>
+    [JsonPropertyName("exampleUrls")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? ExampleUrls { get; init; }
+}
+
+/// <summary>The listing: cover, gallery, highlights, FAQ, application questions and perks (campaigns.listing.update)</summary>
+public sealed record CampaignsReferralLinkResponsePresentation
+{
+    [JsonPropertyName("sections")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CampaignsReferralLinkResponsePresentationSections? Sections { get; init; }
+
+    /// <summary>The language the listing's own text is written in.</summary>
+    [JsonPropertyName("language")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Language { get; init; }
+
+    /// <summary>The listing's title on cards and the campaign page, in place of the campaign name.</summary>
+    [JsonPropertyName("headline")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Headline { get; init; }
+
+    /// <summary>The listing's description on cards and the campaign page, in place of the campaign description.</summary>
+    [JsonPropertyName("summary")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Summary { get; init; }
+
+    /// <summary>The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine.</summary>
+    [JsonPropertyName("translations")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, CampaignsReferralLinkResponsePresentationTranslationsValue>? Translations { get; init; }
+
+    /// <summary>URI.</summary>
+    [JsonPropertyName("coverUrl")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CoverUrl { get; init; }
+
+    /// <summary>Pictures and videos of the listing. Each is an image address, or {url, type, caption}: an address you host or the `url` assets.upload_url returned; a video is an uploaded file or a YouTube or TikTok link.</summary>
+    [JsonPropertyName("gallery")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<JsonElement>? Gallery { get; init; }
+
+    /// <summary>Counts the listing shows, computed from records: creators (accepted creators), clips (verified publications), paid (paid out to creators). Each appears once it is above zero.</summary>
+    [JsonPropertyName("liveStats")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? LiveStats { get; init; }
+
+    [JsonPropertyName("highlights")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Highlights { get; init; }
+
+    [JsonPropertyName("faq")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<CampaignsReferralLinkResponsePresentationFaqItem>? Faq { get; init; }
+
+    [JsonPropertyName("questions")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<CampaignsReferralLinkResponsePresentationQuestionsItem>? Questions { get; init; }
+
+    [JsonPropertyName("welcomeMessage")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? WelcomeMessage { get; init; }
+
+    [JsonPropertyName("perks")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Perks { get; init; }
+}
+
+/// <summary>CampaignsReferralLinkResponsePresentationSections</summary>
+public sealed record CampaignsReferralLinkResponsePresentationSections
+{
+    /// <summary>Sections in the order the listing shows them; ones left out follow in the usual order.</summary>
+    [JsonPropertyName("order")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Order { get; init; }
+
+    /// <summary>Sections the listing leaves out. `pay`, `brief` and `eligibility` are always shown. `clips`: example clips, the campaign's most viewed verified clips of creators who agreed to be shown.</summary>
+    [JsonPropertyName("hidden")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Hidden { get; init; }
+}
+
+/// <summary>CampaignsReferralLinkResponsePresentationTranslationsValue</summary>
+public sealed record CampaignsReferralLinkResponsePresentationTranslationsValue
+{
+    /// <summary>The listing's title, in place of the campaign name.</summary>
+    [JsonPropertyName("headline")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Headline { get; init; }
+
+    /// <summary>In place of the campaign description.</summary>
+    [JsonPropertyName("summary")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Summary { get; init; }
+
+    [JsonPropertyName("highlights")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Highlights { get; init; }
+
+    [JsonPropertyName("faq")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<CampaignsReferralLinkResponsePresentationTranslationsValueFaqItem>? Faq { get; init; }
+}
+
+/// <summary>CampaignsReferralLinkResponsePresentationTranslationsValueFaqItem</summary>
+public sealed record CampaignsReferralLinkResponsePresentationTranslationsValueFaqItem
+{
+    [JsonPropertyName("question")]
+    public required string Question { get; init; }
+
+    [JsonPropertyName("answer")]
+    public required string Answer { get; init; }
+}
+
+/// <summary>CampaignsReferralLinkResponsePresentationFaqItem</summary>
+public sealed record CampaignsReferralLinkResponsePresentationFaqItem
+{
+    [JsonPropertyName("question")]
+    public required string Question { get; init; }
+
+    [JsonPropertyName("answer")]
+    public required string Answer { get; init; }
+}
+
+/// <summary>CampaignsReferralLinkResponsePresentationQuestionsItem</summary>
+public sealed record CampaignsReferralLinkResponsePresentationQuestionsItem
+{
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+
+    [JsonPropertyName("label")]
+    public required string Label { get; init; }
+
+    /// <summary>One of: `short_text`, `long_text`, `single_choice`, `link`, `file`.</summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; init; }
+
+    [JsonPropertyName("options")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Options { get; init; }
+
+    [JsonPropertyName("required")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Required { get; init; }
+}
+
 /// <summary>CampaignsCancelResponse</summary>
 public sealed record CampaignsCancelResponse
 {
@@ -5832,6 +6679,9 @@ public sealed record CampaignsCancelResponse
     [JsonPropertyName("accessMode")]
     public required string AccessMode { get; init; }
 
+    [JsonPropertyName("listed")]
+    public required bool Listed { get; init; }
+
     /// <summary>RFC 3339 timestamp.</summary>
     [JsonPropertyName("startsAt")]
     public required DateTimeOffset? StartsAt { get; init; }
@@ -5846,18 +6696,21 @@ public sealed record CampaignsCancelResponse
     [JsonPropertyName("industry")]
     public required string? Industry { get; init; }
 
+    /// <summary>Who may join. Every field is optional; an empty object lets anyone in.</summary>
     [JsonPropertyName("eligibility")]
-    public required IReadOnlyDictionary<string, JsonElement> Eligibility { get; init; }
+    public required CampaignsCancelResponseEligibility Eligibility { get; init; }
 
-    /// <summary>Compensation and program settings. A connected program's credentials are reduced to their kind; secrets never leave the server.</summary>
+    /// <summary>Compensation and program settings, by campaign type. A connected program's credentials are reduced to their kind; secrets never leave the server. One of several shapes; see the API reference.</summary>
     [JsonPropertyName("config")]
-    public required IReadOnlyDictionary<string, JsonElement> Config { get; init; }
+    public required JsonElement Config { get; init; }
 
+    /// <summary>The creative brief creators work from. Publishing needs `objective`.</summary>
     [JsonPropertyName("brief")]
-    public required IReadOnlyDictionary<string, JsonElement> Brief { get; init; }
+    public required CampaignsCancelResponseBrief Brief { get; init; }
 
+    /// <summary>The listing: cover, gallery, highlights, FAQ, application questions and perks (campaigns.listing.update).</summary>
     [JsonPropertyName("presentation")]
-    public required IReadOnlyDictionary<string, JsonElement> Presentation { get; init; }
+    public required CampaignsCancelResponsePresentation Presentation { get; init; }
 
     [JsonPropertyName("currency")]
     public required string Currency { get; init; }
@@ -5903,6 +6756,275 @@ public sealed record CampaignsCancelResponse
     public CampaignsCancelResponseRefund? Refund { get; init; }
 }
 
+/// <summary>Who may join. Every field is optional; an empty object lets anyone in</summary>
+public sealed record CampaignsCancelResponseEligibility
+{
+    /// <summary>ISO 3166-1 alpha-2 codes creators must be in; empty means worldwide.</summary>
+    [JsonPropertyName("countries")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Countries { get; init; }
+
+    /// <summary>Platforms a creator needs a connected account on; empty means the campaign's platforms.</summary>
+    [JsonPropertyName("platforms")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Platforms { get; init; }
+
+    /// <summary>Followers needed on one connected account; 0, null or absent means no minimum.</summary>
+    [JsonPropertyName("minFollowers")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MinFollowers { get; init; }
+
+    /// <summary>Category slugs from public.categories.list the creator must work in; empty means any.</summary>
+    [JsonPropertyName("categories")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Categories { get; init; }
+
+    /// <summary>Only creators with a verified social account.</summary>
+    [JsonPropertyName("requireVerifiedAccount")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? RequireVerifiedAccount { get; init; }
+
+    /// <summary>Public campaigns: hold joiners until a member approves them.</summary>
+    [JsonPropertyName("requireApproval")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? RequireApproval { get; init; }
+
+    /// <summary>Application campaigns: accept eligible applicants without review.</summary>
+    [JsonPropertyName("autoApprove")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? AutoApprove { get; init; }
+
+    /// <summary>The most creators the campaign holds at once (accepted or suspended). A creator who would get in while it is full is `waitlisted`, and the one waiting longest takes the next seat that frees; null or absent: no limit.</summary>
+    [JsonPropertyName("maxActiveCreators")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MaxActiveCreators { get; init; }
+}
+
+/// <summary>The creative brief creators work from. Publishing needs `objective`</summary>
+public sealed record CampaignsCancelResponseBrief
+{
+    /// <summary>Required to publish. What the content should achieve.</summary>
+    [JsonPropertyName("objective")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Objective { get; init; }
+
+    /// <summary>Key points to get across.</summary>
+    [JsonPropertyName("messaging")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Messaging { get; init; }
+
+    /// <summary>Accounts or names every publication must mention.</summary>
+    [JsonPropertyName("requiredMentions")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? RequiredMentions { get; init; }
+
+    /// <summary>Names that must be said out loud in the video, checked against what is heard in a draft.</summary>
+    [JsonPropertyName("spokenMentions")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? SpokenMentions { get; init; }
+
+    /// <summary>Hashtags every publication must carry.</summary>
+    [JsonPropertyName("hashtags")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Hashtags { get; init; }
+
+    /// <summary>Things creators must not say.</summary>
+    [JsonPropertyName("prohibitedClaims")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? ProhibitedClaims { get; init; }
+
+    /// <summary>Content angles creators pick from when they send a draft or a clip, each with its own hooks, beats, examples and optionally its own rate. A plain string is an angle of that name and nothing more.</summary>
+    [JsonPropertyName("angles")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<JsonElement>? Angles { get; init; }
+
+    /// <summary>How long a clip should be, like 15 to 45 seconds.</summary>
+    [JsonPropertyName("lengthGuidance")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? LengthGuidance { get; init; }
+
+    /// <summary>Shortest clip accepted, in seconds; drafts are checked against it.</summary>
+    [JsonPropertyName("minSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MinSeconds { get; init; }
+
+    /// <summary>Longest clip accepted, in seconds; drafts are checked against it.</summary>
+    [JsonPropertyName("maxSeconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? MaxSeconds { get; init; }
+
+    /// <summary>The frame a clip must have; drafts are checked against it. One of: `9:16`, `16:9`, `1:1`, `4:5`.</summary>
+    [JsonPropertyName("aspectRatio")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AspectRatio { get; init; }
+
+    /// <summary>Captions, format, watermark and similar rules.</summary>
+    [JsonPropertyName("editingRequirements")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? EditingRequirements { get; init; }
+
+    /// <summary>A note per platform, keyed by platform name.</summary>
+    [JsonPropertyName("platformNotes")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, string>? PlatformNotes { get; init; }
+
+    /// <summary>The ad disclosure creators must use, like #ad.</summary>
+    [JsonPropertyName("disclosure")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Disclosure { get; init; }
+
+    /// <summary>How and when to post.</summary>
+    [JsonPropertyName("publicationInstructions")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? PublicationInstructions { get; init; }
+
+    /// <summary>Links to content that shows the style wanted.</summary>
+    [JsonPropertyName("exampleUrls")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? ExampleUrls { get; init; }
+}
+
+/// <summary>The listing: cover, gallery, highlights, FAQ, application questions and perks (campaigns.listing.update)</summary>
+public sealed record CampaignsCancelResponsePresentation
+{
+    [JsonPropertyName("sections")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CampaignsCancelResponsePresentationSections? Sections { get; init; }
+
+    /// <summary>The language the listing's own text is written in.</summary>
+    [JsonPropertyName("language")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Language { get; init; }
+
+    /// <summary>The listing's title on cards and the campaign page, in place of the campaign name.</summary>
+    [JsonPropertyName("headline")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Headline { get; init; }
+
+    /// <summary>The listing's description on cards and the campaign page, in place of the campaign description.</summary>
+    [JsonPropertyName("summary")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Summary { get; init; }
+
+    /// <summary>The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine.</summary>
+    [JsonPropertyName("translations")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, CampaignsCancelResponsePresentationTranslationsValue>? Translations { get; init; }
+
+    /// <summary>URI.</summary>
+    [JsonPropertyName("coverUrl")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CoverUrl { get; init; }
+
+    /// <summary>Pictures and videos of the listing. Each is an image address, or {url, type, caption}: an address you host or the `url` assets.upload_url returned; a video is an uploaded file or a YouTube or TikTok link.</summary>
+    [JsonPropertyName("gallery")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<JsonElement>? Gallery { get; init; }
+
+    /// <summary>Counts the listing shows, computed from records: creators (accepted creators), clips (verified publications), paid (paid out to creators). Each appears once it is above zero.</summary>
+    [JsonPropertyName("liveStats")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? LiveStats { get; init; }
+
+    [JsonPropertyName("highlights")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Highlights { get; init; }
+
+    [JsonPropertyName("faq")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<CampaignsCancelResponsePresentationFaqItem>? Faq { get; init; }
+
+    [JsonPropertyName("questions")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<CampaignsCancelResponsePresentationQuestionsItem>? Questions { get; init; }
+
+    [JsonPropertyName("welcomeMessage")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? WelcomeMessage { get; init; }
+
+    [JsonPropertyName("perks")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Perks { get; init; }
+}
+
+/// <summary>CampaignsCancelResponsePresentationSections</summary>
+public sealed record CampaignsCancelResponsePresentationSections
+{
+    /// <summary>Sections in the order the listing shows them; ones left out follow in the usual order.</summary>
+    [JsonPropertyName("order")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Order { get; init; }
+
+    /// <summary>Sections the listing leaves out. `pay`, `brief` and `eligibility` are always shown. `clips`: example clips, the campaign's most viewed verified clips of creators who agreed to be shown.</summary>
+    [JsonPropertyName("hidden")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Hidden { get; init; }
+}
+
+/// <summary>CampaignsCancelResponsePresentationTranslationsValue</summary>
+public sealed record CampaignsCancelResponsePresentationTranslationsValue
+{
+    /// <summary>The listing's title, in place of the campaign name.</summary>
+    [JsonPropertyName("headline")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Headline { get; init; }
+
+    /// <summary>In place of the campaign description.</summary>
+    [JsonPropertyName("summary")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Summary { get; init; }
+
+    [JsonPropertyName("highlights")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Highlights { get; init; }
+
+    [JsonPropertyName("faq")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<CampaignsCancelResponsePresentationTranslationsValueFaqItem>? Faq { get; init; }
+}
+
+/// <summary>CampaignsCancelResponsePresentationTranslationsValueFaqItem</summary>
+public sealed record CampaignsCancelResponsePresentationTranslationsValueFaqItem
+{
+    [JsonPropertyName("question")]
+    public required string Question { get; init; }
+
+    [JsonPropertyName("answer")]
+    public required string Answer { get; init; }
+}
+
+/// <summary>CampaignsCancelResponsePresentationFaqItem</summary>
+public sealed record CampaignsCancelResponsePresentationFaqItem
+{
+    [JsonPropertyName("question")]
+    public required string Question { get; init; }
+
+    [JsonPropertyName("answer")]
+    public required string Answer { get; init; }
+}
+
+/// <summary>CampaignsCancelResponsePresentationQuestionsItem</summary>
+public sealed record CampaignsCancelResponsePresentationQuestionsItem
+{
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+
+    [JsonPropertyName("label")]
+    public required string Label { get; init; }
+
+    /// <summary>One of: `short_text`, `long_text`, `single_choice`, `link`, `file`.</summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; init; }
+
+    [JsonPropertyName("options")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Options { get; init; }
+
+    [JsonPropertyName("required")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Required { get; init; }
+}
+
 /// <summary>Present when `refund` was true</summary>
 public sealed record CampaignsCancelResponseRefund
 {
@@ -5918,10 +7040,31 @@ public sealed record CampaignsCancelResponseRefund
     [JsonPropertyName("reservedCents")]
     public required long ReservedCents { get; init; }
 
+    /// <summary>What the payment provider answered for each payment refunded: its refund id and status. Absent in a dry run and when the refund could not be sent; empty for test money.</summary>
+    [JsonPropertyName("refunds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<CampaignsCancelResponseRefundRefundsItem>? Refunds { get; init; }
+
     /// <summary>The campaign is cancelled but the refund could not be sent now; it is retried by itself.</summary>
     [JsonPropertyName("error")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Error { get; init; }
+}
+
+/// <summary>CampaignsCancelResponseRefundRefundsItem</summary>
+public sealed record CampaignsCancelResponseRefundRefundsItem
+{
+    /// <summary>The provider's id of the refund (Stripe: re_...).</summary>
+    [JsonPropertyName("providerRefundId")]
+    public required string ProviderRefundId { get; init; }
+
+    /// <summary>As the provider reported it when the refund was made: Stripe says `pending`, `succeeded`, `requires_action`, `failed` or `canceled`. It is not updated afterwards.</summary>
+    [JsonPropertyName("status")]
+    public required string? Status { get; init; }
+
+    /// <summary>Integer cents sent back to that payment.</summary>
+    [JsonPropertyName("amountCents")]
+    public required long AmountCents { get; init; }
 }
 
 /// <summary>CampaignListing</summary>
@@ -5933,6 +7076,16 @@ public sealed record CampaignListing
     /// <summary>The language the listing's own text is written in.</summary>
     [JsonPropertyName("language")]
     public required string Language { get; init; }
+
+    /// <summary>The listing's title on cards and the campaign page, in place of the campaign name.</summary>
+    [JsonPropertyName("headline")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Headline { get; init; }
+
+    /// <summary>The listing's description on cards and the campaign page, in place of the campaign description.</summary>
+    [JsonPropertyName("summary")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Summary { get; init; }
 
     /// <summary>The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine.</summary>
     [JsonPropertyName("translations")]
@@ -6169,7 +7322,7 @@ public sealed record Participation
 
     /// <summary>Per-creator compensation terms that replace the campaign's, or null.</summary>
     [JsonPropertyName("compensationOverride")]
-    public required IReadOnlyDictionary<string, JsonElement>? CompensationOverride { get; init; }
+    public required IReadOnlyDictionary<string, JsonElement?>? CompensationOverride { get; init; }
 
     [JsonPropertyName("referralParticipantId")]
     public required string? ReferralParticipantId { get; init; }
@@ -6271,7 +7424,7 @@ public sealed record RateCard
 
     /// <summary>A creator's own pay, the shape participations.terms.set takes for that campaign type.</summary>
     [JsonPropertyName("terms")]
-    public required IReadOnlyDictionary<string, JsonElement> Terms { get; init; }
+    public required IReadOnlyDictionary<string, JsonElement?> Terms { get; init; }
 }
 
 /// <summary>InvitationsListResponse</summary>
@@ -8088,6 +9241,26 @@ public sealed record CampaignsRefundResponse
     /// <summary>Integer cents.</summary>
     [JsonPropertyName("refundedCents")]
     public required long RefundedCents { get; init; }
+
+    /// <summary>One entry per card or bank payment refunded at the payment provider, newest payment first. Empty for test money and when nothing was sent.</summary>
+    [JsonPropertyName("refunds")]
+    public required IReadOnlyList<CampaignsRefundResponseRefundsItem> Refunds { get; init; }
+}
+
+/// <summary>CampaignsRefundResponseRefundsItem</summary>
+public sealed record CampaignsRefundResponseRefundsItem
+{
+    /// <summary>The provider's id of the refund (Stripe: re_...).</summary>
+    [JsonPropertyName("providerRefundId")]
+    public required string ProviderRefundId { get; init; }
+
+    /// <summary>As the provider reported it when the refund was made: Stripe says `pending`, `succeeded`, `requires_action`, `failed` or `canceled`. It is not updated afterwards.</summary>
+    [JsonPropertyName("status")]
+    public required string? Status { get; init; }
+
+    /// <summary>Integer cents sent back to that payment.</summary>
+    [JsonPropertyName("amountCents")]
+    public required long AmountCents { get; init; }
 }
 
 /// <summary>Invoices</summary>
@@ -8600,6 +9773,10 @@ public sealed record ReportingSettings
     /// <summary>The organization's own bucket for the weekly data push; null when none. The secret key is never returned.</summary>
     [JsonPropertyName("exportBucket")]
     public required ReportingSettingsExportBucket? ExportBucket { get; init; }
+
+    /// <summary>The organization's BigQuery dataset for the weekly load; null when none. The service account's key is never returned.</summary>
+    [JsonPropertyName("exportBigquery")]
+    public required ReportingSettingsExportBigquery? ExportBigquery { get; init; }
 }
 
 /// <summary>ReportingSettingsReport</summary>
@@ -8660,6 +9837,28 @@ public sealed record ReportingSettingsExportBucket
     public required string? LastError { get; init; }
 }
 
+/// <summary>ReportingSettingsExportBigquery</summary>
+public sealed record ReportingSettingsExportBigquery
+{
+    [JsonPropertyName("projectId")]
+    public required string ProjectId { get; init; }
+
+    [JsonPropertyName("dataset")]
+    public required string Dataset { get; init; }
+
+    /// <summary>The service account that loads the data.</summary>
+    [JsonPropertyName("clientEmail")]
+    public required string ClientEmail { get; init; }
+
+    /// <summary>The Monday of the last week loaded. A date, YYYY-MM-DD.</summary>
+    [JsonPropertyName("lastPushedWeek")]
+    public required string? LastPushedWeek { get; init; }
+
+    /// <summary>Why the last load failed; null after a success.</summary>
+    [JsonPropertyName("lastError")]
+    public required string? LastError { get; init; }
+}
+
 /// <summary>ReportsDigestTestResponse</summary>
 public sealed record ReportsDigestTestResponse
 {
@@ -8694,6 +9893,11 @@ public sealed record ExportResult
     [JsonPropertyName("pushed")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ExportResultPushed? Pushed { get; init; }
+
+    /// <summary>For `bigquery`.</summary>
+    [JsonPropertyName("loaded")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ExportResultLoaded? Loaded { get; init; }
 }
 
 /// <summary>ExportResultFilesItem</summary>
@@ -8721,6 +9925,36 @@ public sealed record ExportResultPushed
     /// <summary>The objects written.</summary>
     [JsonPropertyName("keys")]
     public required IReadOnlyList<string> Keys { get; init; }
+}
+
+/// <summary>For `bigquery`</summary>
+public sealed record ExportResultLoaded
+{
+    [JsonPropertyName("projectId")]
+    public required string ProjectId { get; init; }
+
+    [JsonPropertyName("dataset")]
+    public required string Dataset { get; init; }
+
+    /// <summary>One per dataset that has rows; a dataset without rows is not loaded.</summary>
+    [JsonPropertyName("tables")]
+    public required IReadOnlyList<ExportResultLoadedTablesItem> Tables { get; init; }
+}
+
+/// <summary>ExportResultLoadedTablesItem</summary>
+public sealed record ExportResultLoadedTablesItem
+{
+    /// <summary>One of: `publications`, `earnings`, `participations`, `conversions`.</summary>
+    [JsonPropertyName("table")]
+    public required string Table { get; init; }
+
+    /// <summary>The BigQuery load job.</summary>
+    [JsonPropertyName("jobId")]
+    public required string JobId { get; init; }
+
+    /// <summary>The job's state when read once after it was started: PENDING, RUNNING or DONE.</summary>
+    [JsonPropertyName("state")]
+    public required string State { get; init; }
 }
 
 /// <summary>CreatorsSearchResponse</summary>
@@ -8790,7 +10024,7 @@ public sealed record CreatorSearchResultAudience
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, long>? Countries { get; init; }
 
-    /// <summary>Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator. Always `"youtube"`.</summary>
+    /// <summary>Present when the figures were checked: `manual` by Click Ambassador against the creator's own platform analytics, `youtube` read from YouTube channel analytics earlier. Absent on self-reported figures. One of: `youtube`, `manual`.</summary>
     [JsonPropertyName("verified")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Verified { get; init; }
@@ -11619,7 +12853,7 @@ public sealed record CreatorProfileAudience
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, long>? Countries { get; init; }
 
-    /// <summary>Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator. Always `"youtube"`.</summary>
+    /// <summary>Present when the figures were checked: `manual` by Click Ambassador against the creator's own platform analytics, `youtube` read from YouTube channel analytics earlier. Absent on self-reported figures. One of: `youtube`, `manual`.</summary>
     [JsonPropertyName("verified")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Verified { get; init; }
@@ -11694,21 +12928,13 @@ public sealed record CreatorSocialAccount
     [JsonPropertyName("verificationCode")]
     public required string? VerificationCode { get; init; }
 
-    /// <summary>A proof by code lasts 90 days: after this the account is unverified until proven again. Null for sign-in and unverified accounts. RFC 3339 timestamp.</summary>
+    /// <summary>A proof by code lasts 90 days: after this the account is unverified until proven again. Null for unverified accounts. RFC 3339 timestamp.</summary>
     [JsonPropertyName("verifyAgainBy")]
     public required DateTimeOffset? VerifyAgainBy { get; init; }
-
-    /// <summary>When a code was last sent to the account by direct message; null when none is waiting. RFC 3339 timestamp.</summary>
-    [JsonPropertyName("messageCodeSentAt")]
-    public required DateTimeOffset? MessageCodeSentAt { get; init; }
 
     /// <summary>RFC 3339 timestamp.</summary>
     [JsonPropertyName("createdAt")]
     public required DateTimeOffset CreatedAt { get; init; }
-
-    /// <summary>The creator signed in with the platform, so its own numbers can be read.</summary>
-    [JsonPropertyName("oauthConnected")]
-    public required bool OauthConnected { get; init; }
 }
 
 /// <summary>CreatorReferrals</summary>
@@ -11878,29 +13104,6 @@ public sealed record SocialAccountsVerificationCheckResponse
 {
     [JsonPropertyName("verified")]
     public required bool Verified { get; init; }
-}
-
-/// <summary>SocialAccountsMessageCodeSendResponse</summary>
-public sealed record SocialAccountsMessageCodeSendResponse
-{
-    /// <summary>Always `true`.</summary>
-    [JsonPropertyName("sent")]
-    public required bool Sent { get; init; }
-}
-
-/// <summary>SocialAccountsMessageCodeConfirmResponse</summary>
-public sealed record SocialAccountsMessageCodeConfirmResponse
-{
-    [JsonPropertyName("verified")]
-    public required bool Verified { get; init; }
-}
-
-/// <summary>SocialAccountsConnectStartResponse</summary>
-public sealed record SocialAccountsConnectStartResponse
-{
-    /// <summary>Open in a browser; a human must complete the sign-in.</summary>
-    [JsonPropertyName("url")]
-    public required string Url { get; init; }
 }
 
 /// <summary>CreatorSavedAnswer</summary>
@@ -12380,7 +13583,7 @@ public sealed record CreatorParticipation
 
     /// <summary>Terms agreed with this creator that replace the campaign's, when the business set any.</summary>
     [JsonPropertyName("compensationOverride")]
-    public required JsonElement CompensationOverride { get; init; }
+    public required JsonElement? CompensationOverride { get; init; }
 
     [JsonPropertyName("referralParticipantId")]
     public required string? ReferralParticipantId { get; init; }
@@ -12587,6 +13790,10 @@ public sealed record CreatorCampaignOffer
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CreatorCampaignOfferStats? Stats { get; init; }
 
+    /// <summary>False: the business keeps the campaign out of lists and search; it opens by its id only.</summary>
+    [JsonPropertyName("listed")]
+    public required bool Listed { get; init; }
+
     /// <summary>The translation applied to `name`, `description`, `presentation.highlights` and `presentation.faq` (see the `locale` query parameter); null: as the business first wrote them.</summary>
     [JsonPropertyName("locale")]
     public required string? Locale { get; init; }
@@ -12760,11 +13967,13 @@ public sealed record CreatorCampaignOfferUpcomingTerms
 /// <summary>CreatorCampaignOfferUpcomingTermsChangesValue</summary>
 public sealed record CreatorCampaignOfferUpcomingTermsChangesValue
 {
+    /// <summary>One of several shapes; see the API reference.</summary>
     [JsonPropertyName("from")]
-    public required JsonElement From { get; init; }
+    public required JsonElement? From { get; init; }
 
+    /// <summary>One of several shapes; see the API reference.</summary>
     [JsonPropertyName("to")]
-    public required JsonElement To { get; init; }
+    public required JsonElement? To { get; init; }
 }
 
 /// <summary>Cover, gallery, highlights, FAQ, application questions and perks</summary>
@@ -12776,6 +13985,16 @@ public sealed record CreatorCampaignOfferPresentation
     /// <summary>The language the listing's own text is written in.</summary>
     [JsonPropertyName("language")]
     public required string Language { get; init; }
+
+    /// <summary>The listing's title on cards and the campaign page, in place of the campaign name.</summary>
+    [JsonPropertyName("headline")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Headline { get; init; }
+
+    /// <summary>The listing's description on cards and the campaign page, in place of the campaign description.</summary>
+    [JsonPropertyName("summary")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Summary { get; init; }
 
     /// <summary>The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine.</summary>
     [JsonPropertyName("translations")]
@@ -15495,6 +16714,10 @@ public sealed record PublicCampaign
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PublicCampaignStats? Stats { get; init; }
 
+    /// <summary>False: the business keeps the campaign out of lists and search; it opens by its id only.</summary>
+    [JsonPropertyName("listed")]
+    public required bool Listed { get; init; }
+
     /// <summary>The translation applied to `name`, `description`, `presentation.highlights` and `presentation.faq` (see the `locale` query parameter); null: as the business first wrote them.</summary>
     [JsonPropertyName("locale")]
     public required string? Locale { get; init; }
@@ -15662,11 +16885,13 @@ public sealed record PublicCampaignUpcomingTerms
 /// <summary>PublicCampaignUpcomingTermsChangesValue</summary>
 public sealed record PublicCampaignUpcomingTermsChangesValue
 {
+    /// <summary>One of several shapes; see the API reference.</summary>
     [JsonPropertyName("from")]
-    public required JsonElement From { get; init; }
+    public required JsonElement? From { get; init; }
 
+    /// <summary>One of several shapes; see the API reference.</summary>
     [JsonPropertyName("to")]
-    public required JsonElement To { get; init; }
+    public required JsonElement? To { get; init; }
 }
 
 /// <summary>Cover, gallery, highlights, FAQ, application questions and perks</summary>
@@ -15678,6 +16903,16 @@ public sealed record PublicCampaignPresentation
     /// <summary>The language the listing's own text is written in.</summary>
     [JsonPropertyName("language")]
     public required string Language { get; init; }
+
+    /// <summary>The listing's title on cards and the campaign page, in place of the campaign name.</summary>
+    [JsonPropertyName("headline")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Headline { get; init; }
+
+    /// <summary>The listing's description on cards and the campaign page, in place of the campaign description.</summary>
+    [JsonPropertyName("summary")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Summary { get; init; }
 
     /// <summary>The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine.</summary>
     [JsonPropertyName("translations")]
@@ -16479,7 +17714,7 @@ public sealed record PublicCreatorAudience
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, long>? Countries { get; init; }
 
-    /// <summary>Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator. Always `"youtube"`.</summary>
+    /// <summary>Present when the figures were checked: `manual` by Click Ambassador against the creator's own platform analytics, `youtube` read from YouTube channel analytics earlier. Absent on self-reported figures. One of: `youtube`, `manual`.</summary>
     [JsonPropertyName("verified")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Verified { get; init; }
