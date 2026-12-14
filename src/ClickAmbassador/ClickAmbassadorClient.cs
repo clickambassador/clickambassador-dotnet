@@ -62,7 +62,7 @@ public sealed record OperationParameters
 public sealed partial class ClickAmbassadorClient : IDisposable
 {
     /// <summary>Version of this package.</summary>
-    public const string Version = "0.1.0";
+    public const string Version = "0.1.1";
 
     private const string DefaultBaseUrl = "https://clickambassador.com";
     private static readonly MediaTypeHeaderValue JsonContentType = new("application/json");

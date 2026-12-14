@@ -71,7 +71,7 @@ public class ClientTests
     public async Task NullClearsAndUnsetLeavesAlone()
     {
         var (client, script) = Server(Ok("brands.update"));
-        await client.Brands.UpdateAsync("b1", new BrandsUpdateBody { Name = "Acme", Website = null }, new RequestOptions { IdempotencyKey = "mine" });
+        await client.Brands.UpdateAsync("b1", new BrandsUpdateBody { Name = "Acme", Website = null }, options: new RequestOptions { IdempotencyKey = "mine" });
         Assert.Equal("""{"name":"Acme","website":null}""", script.Seen[0].Body);
         Assert.Equal("mine", script.Seen[0].Headers["idempotency-key"]);
     }

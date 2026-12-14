@@ -39,13 +39,16 @@ public static class ApiOperations
     public static readonly Operation CampaignsGet = new("campaigns.get", "GET", "/api/v1/campaigns/{id}", "business", ["campaigns:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>campaigns.update</c>: Update a draft, paused or budget-exhausted campaign.</summary>
-    public static readonly Operation CampaignsUpdate = new("campaigns.update", "PATCH", "/api/v1/campaigns/{id}", "business", ["campaigns:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation CampaignsUpdate = new("campaigns.update", "PATCH", "/api/v1/campaigns/{id}", "business", ["campaigns:write"], true, true, false, false, true, false, PaginationStyle.None);
+
+    /// <summary><c>campaigns.diff</c>: Compare a campaign document with the live campaign, changing nothing.</summary>
+    public static readonly Operation CampaignsDiff = new("campaigns.diff", "POST", "/api/v1/campaigns/{id}/diff", "business", ["campaigns:read"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>campaigns.publish</c>: Publish a draft campaign.</summary>
     public static readonly Operation CampaignsPublish = new("campaigns.publish", "POST", "/api/v1/campaigns/{id}/publish", "business", ["campaigns:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>campaigns.pause</c>: Pause a running campaign.</summary>
-    public static readonly Operation CampaignsPause = new("campaigns.pause", "POST", "/api/v1/campaigns/{id}/pause", "business", ["campaigns:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation CampaignsPause = new("campaigns.pause", "POST", "/api/v1/campaigns/{id}/pause", "business", ["campaigns:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>campaigns.program.get</c>: How an ambassador campaign's referral program is connected.</summary>
     public static readonly Operation CampaignsProgramGet = new("campaigns.program.get", "GET", "/api/v1/campaigns/{id}/program", "business", ["campaigns:read"], false, true, false, false, false, false, PaginationStyle.None);
@@ -56,23 +59,35 @@ public static class ApiOperations
     /// <summary><c>campaigns.program.check</c>: Ask the program's platform whether the stored credentials still reach it.</summary>
     public static readonly Operation CampaignsProgramCheck = new("campaigns.program.check", "GET", "/api/v1/campaigns/{id}/program/check", "business", ["campaigns:read"], false, true, false, false, false, false, PaginationStyle.None);
 
+    /// <summary><c>campaigns.terms.update</c>: Change the rates and caps of a published clipping campaign.</summary>
+    public static readonly Operation CampaignsTermsUpdate = new("campaigns.terms.update", "POST", "/api/v1/campaigns/{id}/terms", "business", ["campaigns:write"], true, false, false, false, true, false, PaginationStyle.None);
+
+    /// <summary><c>campaigns.terms.list</c>: Every version of a campaign's money terms.</summary>
+    public static readonly Operation CampaignsTermsList = new("campaigns.terms.list", "GET", "/api/v1/campaigns/{id}/terms", "business", ["campaigns:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>campaigns.referral.link</c>: Merge a running clipping campaign and a referral program into one deal.</summary>
+    public static readonly Operation CampaignsReferralLink = new("campaigns.referral.link", "POST", "/api/v1/campaigns/{id}/referral", "business", ["campaigns:write"], true, true, false, false, true, false, PaginationStyle.None);
+
     /// <summary><c>campaigns.resume</c>: Resume a paused campaign.</summary>
-    public static readonly Operation CampaignsResume = new("campaigns.resume", "POST", "/api/v1/campaigns/{id}/resume", "business", ["campaigns:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation CampaignsResume = new("campaigns.resume", "POST", "/api/v1/campaigns/{id}/resume", "business", ["campaigns:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>campaigns.complete</c>: Complete a campaign.</summary>
-    public static readonly Operation CampaignsComplete = new("campaigns.complete", "POST", "/api/v1/campaigns/{id}/complete", "business", ["campaigns:write"], true, true, true, false, false, false, PaginationStyle.None);
+    public static readonly Operation CampaignsComplete = new("campaigns.complete", "POST", "/api/v1/campaigns/{id}/complete", "business", ["campaigns:write"], true, true, true, false, true, false, PaginationStyle.None);
 
-    /// <summary><c>campaigns.cancel</c>: Cancel a campaign.</summary>
-    public static readonly Operation CampaignsCancel = new("campaigns.cancel", "POST", "/api/v1/campaigns/{id}/cancel", "business", ["campaigns:write"], true, true, true, false, false, false, PaginationStyle.None);
+    /// <summary><c>campaigns.cancel</c>: Cancel a campaign, optionally refunding its unspent budget at once.</summary>
+    public static readonly Operation CampaignsCancel = new("campaigns.cancel", "POST", "/api/v1/campaigns/{id}/cancel", "business", ["campaigns:write"], true, true, true, false, true, false, PaginationStyle.None);
+
+    /// <summary><c>campaigns.clone</c>: Copy a campaign into a new draft.</summary>
+    public static readonly Operation CampaignsClone = new("campaigns.clone", "POST", "/api/v1/campaigns/{id}/clone", "business", ["campaigns:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>campaigns.archive</c>: Archive a finished campaign.</summary>
-    public static readonly Operation CampaignsArchive = new("campaigns.archive", "POST", "/api/v1/campaigns/{id}/archive", "business", ["campaigns:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation CampaignsArchive = new("campaigns.archive", "POST", "/api/v1/campaigns/{id}/archive", "business", ["campaigns:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>campaigns.listing.get</c>: A campaign's listing: cover, gallery, highlights, perks, FAQ, application questions, welcome message.</summary>
     public static readonly Operation CampaignsListingGet = new("campaigns.listing.get", "GET", "/api/v1/campaigns/{id}/listing", "business", ["campaigns:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>campaigns.listing.update</c>: Replace a campaign's listing.</summary>
-    public static readonly Operation CampaignsListingUpdate = new("campaigns.listing.update", "PUT", "/api/v1/campaigns/{id}/listing", "business", ["campaigns:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation CampaignsListingUpdate = new("campaigns.listing.update", "PUT", "/api/v1/campaigns/{id}/listing", "business", ["campaigns:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>campaigns.compensation.describe</c>: An ambassador campaign's commission terms in the words creators read.</summary>
     public static readonly Operation CampaignsCompensationDescribe = new("campaigns.compensation.describe", "GET", "/api/v1/campaigns/{id}/compensation", "business", ["campaigns:read"], false, true, false, false, false, false, PaginationStyle.None);
@@ -90,40 +105,55 @@ public static class ApiOperations
     public static readonly Operation ParticipationsList = new("participations.list", "GET", "/api/v1/participations", "business", ["participations:read"], false, true, false, false, false, false, PaginationStyle.Offset);
 
     /// <summary><c>participations.approve</c>: Approve an application.</summary>
-    public static readonly Operation ParticipationsApprove = new("participations.approve", "POST", "/api/v1/participations/{id}/approve", "business", ["participations:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation ParticipationsApprove = new("participations.approve", "POST", "/api/v1/participations/{id}/approve", "business", ["participations:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>participations.reject</c>: Reject an application.</summary>
-    public static readonly Operation ParticipationsReject = new("participations.reject", "POST", "/api/v1/participations/{id}/reject", "business", ["participations:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation ParticipationsReject = new("participations.reject", "POST", "/api/v1/participations/{id}/reject", "business", ["participations:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>participations.suspend</c>: Suspend a participant.</summary>
-    public static readonly Operation ParticipationsSuspend = new("participations.suspend", "POST", "/api/v1/participations/{id}/suspend", "business", ["participations:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation ParticipationsSuspend = new("participations.suspend", "POST", "/api/v1/participations/{id}/suspend", "business", ["participations:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>participations.reinstate</c>: Reinstate a suspended participant.</summary>
-    public static readonly Operation ParticipationsReinstate = new("participations.reinstate", "POST", "/api/v1/participations/{id}/reinstate", "business", ["participations:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation ParticipationsReinstate = new("participations.reinstate", "POST", "/api/v1/participations/{id}/reinstate", "business", ["participations:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>participations.complete</c>: Mark a creator's participation as completed.</summary>
-    public static readonly Operation ParticipationsComplete = new("participations.complete", "POST", "/api/v1/participations/{id}/complete", "business", ["participations:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation ParticipationsComplete = new("participations.complete", "POST", "/api/v1/participations/{id}/complete", "business", ["participations:write"], true, true, false, false, true, false, PaginationStyle.None);
+
+    /// <summary><c>participations.shortlist.set</c>: Shortlist an application, or take it off the shortlist.</summary>
+    public static readonly Operation ParticipationsShortlistSet = new("participations.shortlist.set", "PUT", "/api/v1/participations/{id}/shortlist", "business", ["participations:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>participations.tags.set</c>: Replace a participant's tags.</summary>
-    public static readonly Operation ParticipationsTagsSet = new("participations.tags.set", "PUT", "/api/v1/participations/{id}/tags", "business", ["participations:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation ParticipationsTagsSet = new("participations.tags.set", "PUT", "/api/v1/participations/{id}/tags", "business", ["participations:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>participations.terms.set</c>: Agree different pay with one creator, or put them back on the campaign's terms.</summary>
-    public static readonly Operation ParticipationsTermsSet = new("participations.terms.set", "PUT", "/api/v1/participations/{id}/terms", "business", ["participations:write", "money:write"], true, true, false, true, false, false, PaginationStyle.None);
+    public static readonly Operation ParticipationsTermsSet = new("participations.terms.set", "PUT", "/api/v1/participations/{id}/terms", "business", ["participations:write", "money:write"], true, true, false, true, true, false, PaginationStyle.None);
 
     /// <summary><c>participations.activity_bonus.pay</c>: Pay a hybrid campaign's fixed activity amount to a creator.</summary>
     public static readonly Operation ParticipationsActivityBonusPay = new("participations.activity_bonus.pay", "POST", "/api/v1/participations/{id}/activity-bonus", "business", ["participations:write", "money:write"], true, true, false, true, false, false, PaginationStyle.None);
+
+    /// <summary><c>rate_cards.list</c>: The organization's saved rate cards.</summary>
+    public static readonly Operation RateCardsList = new("rate_cards.list", "GET", "/api/v1/rate-cards", "business", ["organization:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>rate_cards.save</c>: Add or replace a saved rate card.</summary>
+    public static readonly Operation RateCardsSave = new("rate_cards.save", "PUT", "/api/v1/rate-cards/{rateCardId}", "business", ["organization:write"], true, true, false, false, true, false, PaginationStyle.None);
+
+    /// <summary><c>rate_cards.delete</c>: Delete a saved rate card.</summary>
+    public static readonly Operation RateCardsDelete = new("rate_cards.delete", "DELETE", "/api/v1/rate-cards/{rateCardId}", "business", ["organization:write"], true, true, true, false, true, false, PaginationStyle.None);
 
     /// <summary><c>invitations.list</c>: List a campaign's invitations.</summary>
     public static readonly Operation InvitationsList = new("invitations.list", "GET", "/api/v1/invitations", "business", ["invitations:read"], false, true, false, false, false, false, PaginationStyle.Offset);
 
     /// <summary><c>invitations.create</c>: Invite creators, an email address, or create an open link.</summary>
-    public static readonly Operation InvitationsCreate = new("invitations.create", "POST", "/api/v1/invitations", "business", ["invitations:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation InvitationsCreate = new("invitations.create", "POST", "/api/v1/invitations", "business", ["invitations:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>invitations.revoke</c>: Revoke an invitation.</summary>
-    public static readonly Operation InvitationsRevoke = new("invitations.revoke", "DELETE", "/api/v1/invitations/{id}", "business", ["invitations:write"], true, true, true, false, false, false, PaginationStyle.None);
+    public static readonly Operation InvitationsRevoke = new("invitations.revoke", "DELETE", "/api/v1/invitations/{id}", "business", ["invitations:write"], true, true, true, false, true, false, PaginationStyle.None);
 
     /// <summary><c>invitations.resend</c>: Send an invitation again.</summary>
-    public static readonly Operation InvitationsResend = new("invitations.resend", "POST", "/api/v1/invitations/{id}/resend", "business", ["invitations:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation InvitationsResend = new("invitations.resend", "POST", "/api/v1/invitations/{id}/resend", "business", ["invitations:write"], true, false, false, false, true, false, PaginationStyle.None);
+
+    /// <summary><c>invitations.stats</c>: Counts per send, per variant and per step of a campaign's invitations.</summary>
+    public static readonly Operation InvitationsStats = new("invitations.stats", "GET", "/api/v1/invitations/stats", "business", ["invitations:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>drafts.list</c>: The drafts creators sent for review before posting.</summary>
     public static readonly Operation DraftsList = new("drafts.list", "GET", "/api/v1/drafts", "business", ["publications:read"], false, true, false, false, false, false, PaginationStyle.Offset);
@@ -132,28 +162,40 @@ public static class ApiOperations
     public static readonly Operation DraftsGet = new("drafts.get", "GET", "/api/v1/drafts/{id}", "business", ["publications:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>drafts.approve</c>: Approve a draft for posting.</summary>
-    public static readonly Operation DraftsApprove = new("drafts.approve", "POST", "/api/v1/drafts/{id}/approve", "business", ["publications:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation DraftsApprove = new("drafts.approve", "POST", "/api/v1/drafts/{id}/approve", "business", ["publications:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>drafts.request_changes</c>: Ask the creator to change a draft.</summary>
-    public static readonly Operation DraftsRequestChanges = new("drafts.request_changes", "POST", "/api/v1/drafts/{id}/request-changes", "business", ["publications:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation DraftsRequestChanges = new("drafts.request_changes", "POST", "/api/v1/drafts/{id}/request-changes", "business", ["publications:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>drafts.reject</c>: Reject a draft.</summary>
-    public static readonly Operation DraftsReject = new("drafts.reject", "POST", "/api/v1/drafts/{id}/reject", "business", ["publications:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation DraftsReject = new("drafts.reject", "POST", "/api/v1/drafts/{id}/reject", "business", ["publications:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>drafts.bulk_review</c>: Give several drafts the same answer.</summary>
-    public static readonly Operation DraftsBulkReview = new("drafts.bulk_review", "POST", "/api/v1/drafts/bulk-review", "business", ["publications:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation DraftsBulkReview = new("drafts.bulk_review", "POST", "/api/v1/drafts/bulk-review", "business", ["publications:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>publications.list</c>: List the clips creators posted: one campaign's, or the organization's whole library.</summary>
     public static readonly Operation PublicationsList = new("publications.list", "GET", "/api/v1/publications", "business", ["publications:read"], false, true, false, false, false, false, PaginationStyle.Offset);
 
+    /// <summary><c>publications.by_angle</c>: A campaign's verified clips totalled by angle.</summary>
+    public static readonly Operation PublicationsByAngle = new("publications.by_angle", "GET", "/api/v1/publications/by-angle", "business", ["publications:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>publications.ad_codes.list</c>: The status board of ad codes.</summary>
+    public static readonly Operation PublicationsAdCodesList = new("publications.ad_codes.list", "GET", "/api/v1/publications/ad-codes", "business", ["publications:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>publications.ad_code.mark_used</c>: Mark a clip's ad code as used, or take the mark back.</summary>
+    public static readonly Operation PublicationsAdCodeMarkUsed = new("publications.ad_code.mark_used", "PUT", "/api/v1/publications/{id}/ad-code/used", "business", ["publications:write"], true, true, false, false, true, false, PaginationStyle.None);
+
     /// <summary><c>publications.review</c>: Approve, reject, flag or send back a publication.</summary>
-    public static readonly Operation PublicationsReview = new("publications.review", "POST", "/api/v1/publications/{id}/review", "business", ["publications:write", "money:write"], true, false, false, true, false, false, PaginationStyle.None);
+    public static readonly Operation PublicationsReview = new("publications.review", "POST", "/api/v1/publications/{id}/review", "business", ["publications:write", "money:write"], true, false, false, true, true, false, PaginationStyle.None);
 
     /// <summary><c>publications.get</c>: One publication with its view history.</summary>
     public static readonly Operation PublicationsGet = new("publications.get", "GET", "/api/v1/publications/{id}", "business", ["publications:read"], false, true, false, false, false, false, PaginationStyle.None);
 
+    /// <summary><c>publications.views.approve</c>: Approve a clip's views so they earn.</summary>
+    public static readonly Operation PublicationsViewsApprove = new("publications.views.approve", "POST", "/api/v1/publications/{id}/views/approve", "business", ["publications:write", "money:write"], true, false, false, true, true, false, PaginationStyle.None);
+
     /// <summary><c>publications.metrics.record</c>: Record a publication's view count by hand.</summary>
-    public static readonly Operation PublicationsMetricsRecord = new("publications.metrics.record", "POST", "/api/v1/publications/{id}/metrics", "business", ["publications:write", "money:write"], true, false, false, true, false, false, PaginationStyle.None);
+    public static readonly Operation PublicationsMetricsRecord = new("publications.metrics.record", "POST", "/api/v1/publications/{id}/metrics", "business", ["publications:write", "money:write"], true, false, false, true, true, false, PaginationStyle.None);
 
     /// <summary><c>conversions.list</c>: Referral results of an ambassador campaign, per ambassador.</summary>
     public static readonly Operation ConversionsList = new("conversions.list", "GET", "/api/v1/conversions", "business", ["conversions:read"], false, true, false, false, false, false, PaginationStyle.Offset);
@@ -176,6 +218,9 @@ public static class ApiOperations
     /// <summary><c>campaigns.fund</c>: Pay money into a campaign's budget.</summary>
     public static readonly Operation CampaignsFund = new("campaigns.fund", "POST", "/api/v1/campaigns/{id}/fund", "business", ["finance:write", "money:write"], true, false, false, true, true, false, PaginationStyle.None);
 
+    /// <summary><c>campaigns.budget.lower</c>: Take unspent money out of a running campaign's budget.</summary>
+    public static readonly Operation CampaignsBudgetLower = new("campaigns.budget.lower", "POST", "/api/v1/campaigns/{id}/budget/lower", "business", ["finance:write", "money:write"], true, false, false, true, true, false, PaginationStyle.None);
+
     /// <summary><c>campaigns.refund</c>: Return a finished campaign's unspent budget to the business.</summary>
     public static readonly Operation CampaignsRefund = new("campaigns.refund", "POST", "/api/v1/campaigns/{id}/refund", "business", ["finance:write", "money:write"], true, false, false, true, false, false, PaginationStyle.None);
 
@@ -186,16 +231,49 @@ public static class ApiOperations
     public static readonly Operation DisputesList = new("disputes.list", "GET", "/api/v1/disputes", "business", ["finance:read"], false, true, false, false, false, false, PaginationStyle.Offset);
 
     /// <summary><c>disputes.open</c>: Dispute a publication or a conversion.</summary>
-    public static readonly Operation DisputesOpen = new("disputes.open", "POST", "/api/v1/disputes", "business", ["finance:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation DisputesOpen = new("disputes.open", "POST", "/api/v1/disputes", "business", ["finance:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>disputes.get</c>: One dispute.</summary>
     public static readonly Operation DisputesGet = new("disputes.get", "GET", "/api/v1/disputes/{id}", "business", ["finance:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>analytics.campaign.funnel.get</c>: Funnel per creator, angle and platform, with CAC and ROAS.</summary>
+    public static readonly Operation AnalyticsCampaignFunnelGet = new("analytics.campaign.funnel.get", "GET", "/api/v1/analytics/campaigns/{id}/funnel", "business", ["analytics:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>analytics.campaign.clips.get</c>: Funnel per clip.</summary>
+    public static readonly Operation AnalyticsCampaignClipsGet = new("analytics.campaign.clips.get", "GET", "/api/v1/analytics/campaigns/{id}/clips", "business", ["analytics:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>analytics.campaign.get</c>: Campaign analytics.</summary>
     public static readonly Operation AnalyticsCampaignGet = new("analytics.campaign.get", "GET", "/api/v1/analytics/campaigns/{id}", "business", ["analytics:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>analytics.organization.get</c>: Organization analytics.</summary>
     public static readonly Operation AnalyticsOrganizationGet = new("analytics.organization.get", "GET", "/api/v1/analytics/organization", "business", ["analytics:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>reports.campaigns.get</c>: The campaign report: spend, views, clips, creators and referral totals per campaign.</summary>
+    public static readonly Operation ReportsCampaignsGet = new("reports.campaigns.get", "GET", "/api/v1/reports/campaigns", "business", ["analytics:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>reports.settings.get</c>: What the organization has scheduled: weekly report, daily digest, data push.</summary>
+    public static readonly Operation ReportsSettingsGet = new("reports.settings.get", "GET", "/api/v1/reports/settings", "business", ["organization:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>reports.schedule.set</c>: Schedule the weekly report by email, or switch it off.</summary>
+    public static readonly Operation ReportsScheduleSet = new("reports.schedule.set", "PUT", "/api/v1/reports/schedule", "business", ["organization:write"], true, true, false, false, true, false, PaginationStyle.None);
+
+    /// <summary><c>reports.digest.set</c>: Send a daily digest to Slack or Discord, or switch it off.</summary>
+    public static readonly Operation ReportsDigestSet = new("reports.digest.set", "PUT", "/api/v1/reports/digest", "business", ["organization:write"], true, true, false, false, true, false, PaginationStyle.None);
+
+    /// <summary><c>reports.digest.test</c>: Post a test line to the digest's webhook.</summary>
+    public static readonly Operation ReportsDigestTest = new("reports.digest.test", "POST", "/api/v1/reports/digest/test", "business", ["organization:write"], true, false, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>exports.get</c>: Export one dataset of the organization as CSV.</summary>
+    public static readonly Operation ExportsGet = new("exports.get", "GET", "/api/v1/exports/{dataset}", "business", ["analytics:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>exports.create</c>: Export datasets as download links, or push them to the organization's bucket now.</summary>
+    public static readonly Operation ExportsCreate = new("exports.create", "POST", "/api/v1/exports", "business", ["analytics:read"], true, false, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>exports.bucket.set</c>: Save the organization's own bucket for the weekly data push.</summary>
+    public static readonly Operation ExportsBucketSet = new("exports.bucket.set", "PUT", "/api/v1/exports/bucket", "business", ["organization:write"], true, true, false, false, true, false, PaginationStyle.None);
+
+    /// <summary><c>exports.bucket.remove</c>: Forget the organization's bucket and stop the weekly push.</summary>
+    public static readonly Operation ExportsBucketRemove = new("exports.bucket.remove", "DELETE", "/api/v1/exports/bucket", "business", ["organization:write"], true, true, true, false, true, false, PaginationStyle.None);
 
     /// <summary><c>creators.search</c>: Search creators.</summary>
     public static readonly Operation CreatorsSearch = new("creators.search", "GET", "/api/v1/creators", "business", ["creators:read"], false, true, false, false, false, false, PaginationStyle.Page);
@@ -204,13 +282,13 @@ public static class ApiOperations
     public static readonly Operation CreatorsGet = new("creators.get", "GET", "/api/v1/creators/{creatorId}", "business", ["creators:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>creators.notes.update</c>: Edit the organization's private notes about a creator.</summary>
-    public static readonly Operation CreatorsNotesUpdate = new("creators.notes.update", "PATCH", "/api/v1/creators/{creatorId}", "business", ["creators:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation CreatorsNotesUpdate = new("creators.notes.update", "PATCH", "/api/v1/creators/{creatorId}", "business", ["creators:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>creators.pipeline.set</c>: Move a creator to a recruiting pipeline status.</summary>
-    public static readonly Operation CreatorsPipelineSet = new("creators.pipeline.set", "PUT", "/api/v1/creators/{creatorId}/pipeline", "business", ["creators:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation CreatorsPipelineSet = new("creators.pipeline.set", "PUT", "/api/v1/creators/{creatorId}/pipeline", "business", ["creators:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>creators.save</c>: Save a creator for later, or remove them from Saved.</summary>
-    public static readonly Operation CreatorsSave = new("creators.save", "PUT", "/api/v1/creators/{creatorId}/saved", "business", ["creators:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation CreatorsSave = new("creators.save", "PUT", "/api/v1/creators/{creatorId}/saved", "business", ["creators:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>creators.saved.list</c>: The creators the organization saved.</summary>
     public static readonly Operation CreatorsSavedList = new("creators.saved.list", "GET", "/api/v1/saved-creators", "business", ["creators:read"], false, true, false, false, false, false, PaginationStyle.None);
@@ -222,46 +300,73 @@ public static class ApiOperations
     public static readonly Operation CreatorListsList = new("creator_lists.list", "GET", "/api/v1/creator-lists", "business", ["creators:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>creator_lists.create</c>: Create a creator list.</summary>
-    public static readonly Operation CreatorListsCreate = new("creator_lists.create", "POST", "/api/v1/creator-lists", "business", ["creators:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation CreatorListsCreate = new("creator_lists.create", "POST", "/api/v1/creator-lists", "business", ["creators:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>creator_lists.get</c>: A creator list with its members.</summary>
     public static readonly Operation CreatorListsGet = new("creator_lists.get", "GET", "/api/v1/creator-lists/{id}", "business", ["creators:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>creator_lists.rename</c>: Rename a creator list.</summary>
-    public static readonly Operation CreatorListsRename = new("creator_lists.rename", "PATCH", "/api/v1/creator-lists/{id}", "business", ["creators:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation CreatorListsRename = new("creator_lists.rename", "PATCH", "/api/v1/creator-lists/{id}", "business", ["creators:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>creator_lists.delete</c>: Delete a creator list.</summary>
-    public static readonly Operation CreatorListsDelete = new("creator_lists.delete", "DELETE", "/api/v1/creator-lists/{id}", "business", ["creators:write"], true, true, true, false, false, false, PaginationStyle.None);
+    public static readonly Operation CreatorListsDelete = new("creator_lists.delete", "DELETE", "/api/v1/creator-lists/{id}", "business", ["creators:write"], true, true, true, false, true, false, PaginationStyle.None);
 
     /// <summary><c>creator_lists.members.add</c>: Add a creator to a list.</summary>
-    public static readonly Operation CreatorListsMembersAdd = new("creator_lists.members.add", "PUT", "/api/v1/creator-lists/{id}/members/{creatorId}", "business", ["creators:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation CreatorListsMembersAdd = new("creator_lists.members.add", "PUT", "/api/v1/creator-lists/{id}/members/{creatorId}", "business", ["creators:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>creator_lists.members.remove</c>: Remove a creator from a list.</summary>
-    public static readonly Operation CreatorListsMembersRemove = new("creator_lists.members.remove", "DELETE", "/api/v1/creator-lists/{id}/members/{creatorId}", "business", ["creators:write"], true, true, true, false, false, false, PaginationStyle.None);
+    public static readonly Operation CreatorListsMembersRemove = new("creator_lists.members.remove", "DELETE", "/api/v1/creator-lists/{id}/members/{creatorId}", "business", ["creators:write"], true, true, true, false, true, false, PaginationStyle.None);
 
     /// <summary><c>saved_searches.list</c>: The token holder's saved creator searches.</summary>
     public static readonly Operation SavedSearchesList = new("saved_searches.list", "GET", "/api/v1/saved-searches", "business", ["creators:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>saved_searches.create</c>: Save a creator search.</summary>
-    public static readonly Operation SavedSearchesCreate = new("saved_searches.create", "POST", "/api/v1/saved-searches", "business", ["creators:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation SavedSearchesCreate = new("saved_searches.create", "POST", "/api/v1/saved-searches", "business", ["creators:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>saved_searches.update</c>: Turn a saved search's notifications on or off.</summary>
-    public static readonly Operation SavedSearchesUpdate = new("saved_searches.update", "PATCH", "/api/v1/saved-searches/{id}", "business", ["creators:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation SavedSearchesUpdate = new("saved_searches.update", "PATCH", "/api/v1/saved-searches/{id}", "business", ["creators:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>saved_searches.delete</c>: Delete a saved search.</summary>
-    public static readonly Operation SavedSearchesDelete = new("saved_searches.delete", "DELETE", "/api/v1/saved-searches/{id}", "business", ["creators:write"], true, true, true, false, false, false, PaginationStyle.None);
+    public static readonly Operation SavedSearchesDelete = new("saved_searches.delete", "DELETE", "/api/v1/saved-searches/{id}", "business", ["creators:write"], true, true, true, false, true, false, PaginationStyle.None);
+
+    /// <summary><c>creators.similar</c>: Creators like @x.</summary>
+    public static readonly Operation CreatorsSimilar = new("creators.similar", "GET", "/api/v1/similar-creators", "business", ["creators:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>creator_fields.list</c>: The organization's custom fields on creators.</summary>
+    public static readonly Operation CreatorFieldsList = new("creator_fields.list", "GET", "/api/v1/creator-fields", "business", ["creators:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>creator_fields.set</c>: Replace the organization's custom fields on creators.</summary>
+    public static readonly Operation CreatorFieldsSet = new("creator_fields.set", "PUT", "/api/v1/creator-fields", "business", ["creators:write"], true, true, true, false, true, false, PaginationStyle.None);
+
+    /// <summary><c>creator_tasks.list</c>: The organization's tasks about creators.</summary>
+    public static readonly Operation CreatorTasksList = new("creator_tasks.list", "GET", "/api/v1/creator-tasks", "business", ["creators:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>creator_tasks.create</c>: Add a task about a creator.</summary>
+    public static readonly Operation CreatorTasksCreate = new("creator_tasks.create", "POST", "/api/v1/creator-tasks", "business", ["creators:write"], true, false, false, false, true, false, PaginationStyle.None);
+
+    /// <summary><c>creator_tasks.update</c>: Edit a task, or mark it done.</summary>
+    public static readonly Operation CreatorTasksUpdate = new("creator_tasks.update", "PATCH", "/api/v1/creator-tasks/{id}", "business", ["creators:write"], true, true, false, false, true, false, PaginationStyle.None);
+
+    /// <summary><c>creator_tasks.delete</c>: Delete a task.</summary>
+    public static readonly Operation CreatorTasksDelete = new("creator_tasks.delete", "DELETE", "/api/v1/creator-tasks/{id}", "business", ["creators:write"], true, true, true, false, true, false, PaginationStyle.None);
+
+    /// <summary><c>creators.export</c>: Export the organization's creator records as CSV.</summary>
+    public static readonly Operation CreatorsExport = new("creators.export", "GET", "/api/v1/creators-export", "business", ["creators:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>creators.import</c>: Update the organization's creator records from CSV.</summary>
+    public static readonly Operation CreatorsImport = new("creators.import", "POST", "/api/v1/creators-import", "business", ["creators:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>rules.list</c>: A campaign's automation rules.</summary>
     public static readonly Operation RulesList = new("rules.list", "GET", "/api/v1/rules", "business", ["campaigns:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>rules.create</c>: Add an automation rule to a campaign.</summary>
-    public static readonly Operation RulesCreate = new("rules.create", "POST", "/api/v1/rules", "business", ["campaigns:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation RulesCreate = new("rules.create", "POST", "/api/v1/rules", "business", ["campaigns:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>rules.update</c>: Switch a rule on or off, or change its settings.</summary>
-    public static readonly Operation RulesUpdate = new("rules.update", "PATCH", "/api/v1/rules/{id}", "business", ["campaigns:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation RulesUpdate = new("rules.update", "PATCH", "/api/v1/rules/{id}", "business", ["campaigns:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>rules.delete</c>: Delete an automation rule.</summary>
-    public static readonly Operation RulesDelete = new("rules.delete", "DELETE", "/api/v1/rules/{id}", "business", ["campaigns:write"], true, true, true, false, false, false, PaginationStyle.None);
+    public static readonly Operation RulesDelete = new("rules.delete", "DELETE", "/api/v1/rules/{id}", "business", ["campaigns:write"], true, true, true, false, true, false, PaginationStyle.None);
 
     /// <summary><c>webhooks.list</c>: The addresses the organization's events are sent to.</summary>
     public static readonly Operation WebhooksList = new("webhooks.list", "GET", "/api/v1/webhooks", "business", ["organization:read"], false, true, false, false, false, false, PaginationStyle.None);
@@ -270,10 +375,10 @@ public static class ApiOperations
     public static readonly Operation WebhooksCreate = new("webhooks.create", "POST", "/api/v1/webhooks", "business", ["organization:write"], true, false, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>webhooks.update</c>: Change, pause or resume a webhook address.</summary>
-    public static readonly Operation WebhooksUpdate = new("webhooks.update", "PATCH", "/api/v1/webhooks/{id}", "business", ["organization:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation WebhooksUpdate = new("webhooks.update", "PATCH", "/api/v1/webhooks/{id}", "business", ["organization:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>webhooks.delete</c>: Stop sending events to an address.</summary>
-    public static readonly Operation WebhooksDelete = new("webhooks.delete", "DELETE", "/api/v1/webhooks/{id}", "business", ["organization:write"], true, true, true, false, false, false, PaginationStyle.None);
+    public static readonly Operation WebhooksDelete = new("webhooks.delete", "DELETE", "/api/v1/webhooks/{id}", "business", ["organization:write"], true, true, true, false, true, false, PaginationStyle.None);
 
     /// <summary><c>webhooks.rotate_secret</c>: Replace a webhook address's signing secret.</summary>
     public static readonly Operation WebhooksRotateSecret = new("webhooks.rotate_secret", "POST", "/api/v1/webhooks/{id}/rotate-secret", "business", ["organization:write"], true, false, false, false, false, false, PaginationStyle.None);
@@ -306,22 +411,22 @@ public static class ApiOperations
     public static readonly Operation AssetsList = new("assets.list", "GET", "/api/v1/assets", "business", ["content:read"], false, true, false, false, false, false, PaginationStyle.Offset);
 
     /// <summary><c>assets.create</c>: Add an asset by its address.</summary>
-    public static readonly Operation AssetsCreate = new("assets.create", "POST", "/api/v1/assets", "business", ["content:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation AssetsCreate = new("assets.create", "POST", "/api/v1/assets", "business", ["content:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>assets.upload_url</c>: Get an address to upload a file to.</summary>
     public static readonly Operation AssetsUploadUrl = new("assets.upload_url", "POST", "/api/v1/assets/upload-url", "business", ["content:write"], true, false, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>assets.update</c>: Edit an asset.</summary>
-    public static readonly Operation AssetsUpdate = new("assets.update", "PATCH", "/api/v1/assets/{id}", "business", ["content:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation AssetsUpdate = new("assets.update", "PATCH", "/api/v1/assets/{id}", "business", ["content:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>assets.delete</c>: Delete an asset.</summary>
-    public static readonly Operation AssetsDelete = new("assets.delete", "DELETE", "/api/v1/assets/{id}", "business", ["content:write"], true, true, true, false, false, false, PaginationStyle.None);
+    public static readonly Operation AssetsDelete = new("assets.delete", "DELETE", "/api/v1/assets/{id}", "business", ["content:write"], true, true, true, false, true, false, PaginationStyle.None);
 
     /// <summary><c>conversations.list</c>: The organization's conversations with creators.</summary>
     public static readonly Operation ConversationsList = new("conversations.list", "GET", "/api/v1/conversations", "business", ["messages:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>conversations.start</c>: Find or open the conversation with a creator about a subject.</summary>
-    public static readonly Operation ConversationsStart = new("conversations.start", "POST", "/api/v1/conversations", "business", ["messages:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation ConversationsStart = new("conversations.start", "POST", "/api/v1/conversations", "business", ["messages:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>conversations.get</c>: A conversation with its messages.</summary>
     public static readonly Operation ConversationsGet = new("conversations.get", "GET", "/api/v1/conversations/{id}", "business", ["messages:read"], false, true, false, false, false, false, PaginationStyle.None);
@@ -330,25 +435,25 @@ public static class ApiOperations
     public static readonly Operation MessagesSend = new("messages.send", "POST", "/api/v1/conversations/{id}/messages", "business", ["messages:write"], true, false, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>conversations.mark_read</c>: Mark a conversation read.</summary>
-    public static readonly Operation ConversationsMarkRead = new("conversations.mark_read", "POST", "/api/v1/conversations/{id}/read", "business", ["messages:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation ConversationsMarkRead = new("conversations.mark_read", "POST", "/api/v1/conversations/{id}/read", "business", ["messages:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>conversations.block</c>: Block or unblock the creator.</summary>
-    public static readonly Operation ConversationsBlock = new("conversations.block", "PUT", "/api/v1/conversations/{id}/block", "business", ["messages:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation ConversationsBlock = new("conversations.block", "PUT", "/api/v1/conversations/{id}/block", "business", ["messages:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>conversations.report</c>: Report a conversation to the platform's moderators.</summary>
-    public static readonly Operation ConversationsReport = new("conversations.report", "POST", "/api/v1/conversations/{id}/report", "business", ["messages:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation ConversationsReport = new("conversations.report", "POST", "/api/v1/conversations/{id}/report", "business", ["messages:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>replies.list</c>: The organization's saved replies.</summary>
     public static readonly Operation RepliesList = new("replies.list", "GET", "/api/v1/replies", "business", ["organization:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>replies.create</c>: Add a saved reply.</summary>
-    public static readonly Operation RepliesCreate = new("replies.create", "POST", "/api/v1/replies", "business", ["organization:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation RepliesCreate = new("replies.create", "POST", "/api/v1/replies", "business", ["organization:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>replies.update</c>: Replace a saved reply.</summary>
-    public static readonly Operation RepliesUpdate = new("replies.update", "PUT", "/api/v1/replies/{replyId}", "business", ["organization:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation RepliesUpdate = new("replies.update", "PUT", "/api/v1/replies/{replyId}", "business", ["organization:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>replies.delete</c>: Delete a saved reply.</summary>
-    public static readonly Operation RepliesDelete = new("replies.delete", "DELETE", "/api/v1/replies/{replyId}", "business", ["organization:write"], true, true, true, false, false, false, PaginationStyle.None);
+    public static readonly Operation RepliesDelete = new("replies.delete", "DELETE", "/api/v1/replies/{replyId}", "business", ["organization:write"], true, true, true, false, true, false, PaginationStyle.None);
 
     /// <summary><c>packages.get</c>: A creator's package, with what ordering it costs this organization.</summary>
     public static readonly Operation PackagesGet = new("packages.get", "GET", "/api/v1/packages/{id}", "business", ["orders:read"], false, true, false, false, false, false, PaginationStyle.None);
@@ -369,7 +474,7 @@ public static class ApiOperations
     public static readonly Operation OrdersApprove = new("orders.approve", "POST", "/api/v1/orders/{id}/approve", "business", ["orders:write", "money:write"], true, false, false, true, false, false, PaginationStyle.None);
 
     /// <summary><c>orders.request_revision</c>: Send a delivery back for changes.</summary>
-    public static readonly Operation OrdersRequestRevision = new("orders.request_revision", "POST", "/api/v1/orders/{id}/revision", "business", ["orders:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation OrdersRequestRevision = new("orders.request_revision", "POST", "/api/v1/orders/{id}/revision", "business", ["orders:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>orders.cancel</c>: Cancel an order before it is delivered.</summary>
     public static readonly Operation OrdersCancel = new("orders.cancel", "POST", "/api/v1/orders/{id}/cancel", "business", ["orders:write"], true, true, true, false, false, false, PaginationStyle.None);
@@ -378,49 +483,61 @@ public static class ApiOperations
     public static readonly Operation ReviewsList = new("reviews.list", "GET", "/api/v1/reviews", "business", ["reviews:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>reviews.create</c>: Review a creator after finished work.</summary>
-    public static readonly Operation ReviewsCreate = new("reviews.create", "POST", "/api/v1/reviews", "business", ["reviews:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation ReviewsCreate = new("reviews.create", "POST", "/api/v1/reviews", "business", ["reviews:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>reviews.report</c>: Report a review about the organization.</summary>
-    public static readonly Operation ReviewsReport = new("reviews.report", "POST", "/api/v1/reviews/{id}/report", "business", ["reviews:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation ReviewsReport = new("reviews.report", "POST", "/api/v1/reviews/{id}/report", "business", ["reviews:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>notifications.list</c>: The token holder's business notifications.</summary>
     public static readonly Operation NotificationsList = new("notifications.list", "GET", "/api/v1/notifications", "business", ["notifications:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>notifications.mark_read</c>: Mark notifications read.</summary>
-    public static readonly Operation NotificationsMarkRead = new("notifications.mark_read", "POST", "/api/v1/notifications/read", "business", ["notifications:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation NotificationsMarkRead = new("notifications.mark_read", "POST", "/api/v1/notifications/read", "business", ["notifications:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>organization.get</c>: The token's organization.</summary>
     public static readonly Operation OrganizationGet = new("organization.get", "GET", "/api/v1/organization", "business", ["organization:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>organization.update</c>: Edit the organization profile.</summary>
-    public static readonly Operation OrganizationUpdate = new("organization.update", "PATCH", "/api/v1/organization", "business", ["organization:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation OrganizationUpdate = new("organization.update", "PATCH", "/api/v1/organization", "business", ["organization:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>organization.page.update</c>: Edit the public company page.</summary>
-    public static readonly Operation OrganizationPageUpdate = new("organization.page.update", "PATCH", "/api/v1/organization/page", "business", ["organization:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation OrganizationPageUpdate = new("organization.page.update", "PATCH", "/api/v1/organization/page", "business", ["organization:write"], true, true, false, false, true, false, PaginationStyle.None);
+
+    /// <summary><c>organization.page.sources</c>: Recruiting links: visits and applications per source.</summary>
+    public static readonly Operation OrganizationPageSources = new("organization.page.sources", "GET", "/api/v1/organization/page/sources", "business", ["analytics:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>organization.page.analytics</c>: Company page and listings in figures.</summary>
+    public static readonly Operation OrganizationPageAnalytics = new("organization.page.analytics", "GET", "/api/v1/organization/page/analytics", "business", ["analytics:read"], false, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>organization.verification.start</c>: Start verifying the organization by its website's domain.</summary>
+    public static readonly Operation OrganizationVerificationStart = new("organization.verification.start", "POST", "/api/v1/organization/verification", "business", ["organization:write"], true, true, false, false, true, false, PaginationStyle.None);
+
+    /// <summary><c>organization.verification.check</c>: Look for the verification record and verify the organization.</summary>
+    public static readonly Operation OrganizationVerificationCheck = new("organization.verification.check", "POST", "/api/v1/organization/verification/check", "business", ["organization:write"], true, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>organization.campaign_defaults.get</c>: What every new campaign draft of the organization can start from.</summary>
     public static readonly Operation OrganizationCampaignDefaultsGet = new("organization.campaign_defaults.get", "GET", "/api/v1/organization/campaign-defaults", "business", ["organization:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>organization.campaign_defaults.update</c>: Replace the organization's campaign defaults.</summary>
-    public static readonly Operation OrganizationCampaignDefaultsUpdate = new("organization.campaign_defaults.update", "PUT", "/api/v1/organization/campaign-defaults", "business", ["organization:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation OrganizationCampaignDefaultsUpdate = new("organization.campaign_defaults.update", "PUT", "/api/v1/organization/campaign-defaults", "business", ["organization:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>organization.ai_key.set</c>: Save the organization's own Anthropic API key.</summary>
     public static readonly Operation OrganizationAiKeySet = new("organization.ai_key.set", "PUT", "/api/v1/organization/ai-key", "business", ["organization:write"], true, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>organization.ai_key.remove</c>: Remove the organization's Anthropic API key.</summary>
-    public static readonly Operation OrganizationAiKeyRemove = new("organization.ai_key.remove", "DELETE", "/api/v1/organization/ai-key", "business", ["organization:write"], true, true, true, false, false, false, PaginationStyle.None);
+    public static readonly Operation OrganizationAiKeyRemove = new("organization.ai_key.remove", "DELETE", "/api/v1/organization/ai-key", "business", ["organization:write"], true, true, true, false, true, false, PaginationStyle.None);
 
     /// <summary><c>brands.list</c>: The organization's brands.</summary>
     public static readonly Operation BrandsList = new("brands.list", "GET", "/api/v1/brands", "business", ["organization:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>brands.create</c>: Add a brand.</summary>
-    public static readonly Operation BrandsCreate = new("brands.create", "POST", "/api/v1/brands", "business", ["organization:write"], true, false, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation BrandsCreate = new("brands.create", "POST", "/api/v1/brands", "business", ["organization:write"], true, false, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>brands.update</c>: Replace a brand's details.</summary>
-    public static readonly Operation BrandsUpdate = new("brands.update", "PUT", "/api/v1/brands/{id}", "business", ["organization:write"], true, true, false, false, false, false, PaginationStyle.None);
+    public static readonly Operation BrandsUpdate = new("brands.update", "PUT", "/api/v1/brands/{id}", "business", ["organization:write"], true, true, false, false, true, false, PaginationStyle.None);
 
     /// <summary><c>brands.delete</c>: Delete a brand.</summary>
-    public static readonly Operation BrandsDelete = new("brands.delete", "DELETE", "/api/v1/brands/{id}", "business", ["organization:write"], true, true, true, false, false, false, PaginationStyle.None);
+    public static readonly Operation BrandsDelete = new("brands.delete", "DELETE", "/api/v1/brands/{id}", "business", ["organization:write"], true, true, true, false, true, false, PaginationStyle.None);
 
     /// <summary><c>members.list</c>: The organization's members and their roles.</summary>
     public static readonly Operation MembersList = new("members.list", "GET", "/api/v1/members", "business", ["members:read"], false, true, false, false, false, false, PaginationStyle.None);
@@ -439,6 +556,9 @@ public static class ApiOperations
 
     /// <summary><c>profile.update</c>: Edit the creator's profile.</summary>
     public static readonly Operation ProfileUpdate = new("profile.update", "PATCH", "/api/v1/creator/profile", "creator", ["profile:write"], true, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>profile.referrals.get</c>: The creator's invite link for other creators, and what it earned.</summary>
+    public static readonly Operation ProfileReferralsGet = new("profile.referrals.get", "GET", "/api/v1/creator/profile/referrals", "creator", ["profile:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>profile.trust.get</c>: The creator's trust indicators.</summary>
     public static readonly Operation ProfileTrustGet = new("profile.trust.get", "GET", "/api/v1/creator/profile/trust", "creator", ["profile:read"], false, true, false, false, false, false, PaginationStyle.None);
@@ -463,6 +583,12 @@ public static class ApiOperations
 
     /// <summary><c>social_accounts.verification.check</c>: Check the bio for the verification code.</summary>
     public static readonly Operation SocialAccountsVerificationCheck = new("social_accounts.verification.check", "POST", "/api/v1/creator/social-accounts/{id}/verification/check", "creator", ["profile:write"], true, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>social_accounts.message_code.send</c>: Send a code to the account as a direct message.</summary>
+    public static readonly Operation SocialAccountsMessageCodeSend = new("social_accounts.message_code.send", "POST", "/api/v1/creator/social-accounts/{id}/message-code", "creator", ["profile:write"], true, false, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>social_accounts.message_code.confirm</c>: Confirm the code received by direct message.</summary>
+    public static readonly Operation SocialAccountsMessageCodeConfirm = new("social_accounts.message_code.confirm", "POST", "/api/v1/creator/social-accounts/{id}/message-code/confirm", "creator", ["profile:write"], true, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>social_accounts.connect.start</c>: Start connecting an account by signing in with the platform.</summary>
     public static readonly Operation SocialAccountsConnectStart = new("social_accounts.connect.start", "POST", "/api/v1/creator/social-accounts/connect", "creator", ["profile:write"], true, true, false, false, false, false, PaginationStyle.None);
@@ -568,6 +694,9 @@ public static class ApiOperations
 
     /// <summary><c>creator.publications.ad_code.set</c>: Give the brand the ad code of a clip, or withdraw it.</summary>
     public static readonly Operation CreatorPublicationsAdCodeSet = new("creator.publications.ad_code.set", "PUT", "/api/v1/creator/publications/{id}/ad-code", "creator", ["content:write"], true, true, false, false, false, false, PaginationStyle.None);
+
+    /// <summary><c>creator.campaigns.clips.funnel</c>: The creator's clips with their referral links.</summary>
+    public static readonly Operation CreatorCampaignsClipsFunnel = new("creator.campaigns.clips.funnel", "GET", "/api/v1/creator/campaigns/{id}/clips/funnel", "creator", ["content:read"], false, true, false, false, false, false, PaginationStyle.None);
 
     /// <summary><c>creator.analytics.overview.get</c>: The creator's headline numbers.</summary>
     public static readonly Operation CreatorAnalyticsOverviewGet = new("creator.analytics.overview.get", "GET", "/api/v1/creator/analytics/overview", "creator", ["earnings:read"], false, true, false, false, false, false, PaginationStyle.None);
@@ -733,14 +862,19 @@ public static class ApiOperations
         CampaignsCreate,
         CampaignsGet,
         CampaignsUpdate,
+        CampaignsDiff,
         CampaignsPublish,
         CampaignsPause,
         CampaignsProgramGet,
         CampaignsProgramConnect,
         CampaignsProgramCheck,
+        CampaignsTermsUpdate,
+        CampaignsTermsList,
+        CampaignsReferralLink,
         CampaignsResume,
         CampaignsComplete,
         CampaignsCancel,
+        CampaignsClone,
         CampaignsArchive,
         CampaignsListingGet,
         CampaignsListingUpdate,
@@ -754,13 +888,18 @@ public static class ApiOperations
         ParticipationsSuspend,
         ParticipationsReinstate,
         ParticipationsComplete,
+        ParticipationsShortlistSet,
         ParticipationsTagsSet,
         ParticipationsTermsSet,
         ParticipationsActivityBonusPay,
+        RateCardsList,
+        RateCardsSave,
+        RateCardsDelete,
         InvitationsList,
         InvitationsCreate,
         InvitationsRevoke,
         InvitationsResend,
+        InvitationsStats,
         DraftsList,
         DraftsGet,
         DraftsApprove,
@@ -768,8 +907,12 @@ public static class ApiOperations
         DraftsReject,
         DraftsBulkReview,
         PublicationsList,
+        PublicationsByAngle,
+        PublicationsAdCodesList,
+        PublicationsAdCodeMarkUsed,
         PublicationsReview,
         PublicationsGet,
+        PublicationsViewsApprove,
         PublicationsMetricsRecord,
         ConversionsList,
         ConversionsReport,
@@ -778,13 +921,25 @@ public static class ApiOperations
         PayoutsList,
         CampaignsBudgetGet,
         CampaignsFund,
+        CampaignsBudgetLower,
         CampaignsRefund,
         InvoicesList,
         DisputesList,
         DisputesOpen,
         DisputesGet,
+        AnalyticsCampaignFunnelGet,
+        AnalyticsCampaignClipsGet,
         AnalyticsCampaignGet,
         AnalyticsOrganizationGet,
+        ReportsCampaignsGet,
+        ReportsSettingsGet,
+        ReportsScheduleSet,
+        ReportsDigestSet,
+        ReportsDigestTest,
+        ExportsGet,
+        ExportsCreate,
+        ExportsBucketSet,
+        ExportsBucketRemove,
         CreatorsSearch,
         CreatorsGet,
         CreatorsNotesUpdate,
@@ -803,6 +958,15 @@ public static class ApiOperations
         SavedSearchesCreate,
         SavedSearchesUpdate,
         SavedSearchesDelete,
+        CreatorsSimilar,
+        CreatorFieldsList,
+        CreatorFieldsSet,
+        CreatorTasksList,
+        CreatorTasksCreate,
+        CreatorTasksUpdate,
+        CreatorTasksDelete,
+        CreatorsExport,
+        CreatorsImport,
         RulesList,
         RulesCreate,
         RulesUpdate,
@@ -852,6 +1016,10 @@ public static class ApiOperations
         OrganizationGet,
         OrganizationUpdate,
         OrganizationPageUpdate,
+        OrganizationPageSources,
+        OrganizationPageAnalytics,
+        OrganizationVerificationStart,
+        OrganizationVerificationCheck,
         OrganizationCampaignDefaultsGet,
         OrganizationCampaignDefaultsUpdate,
         OrganizationAiKeySet,
@@ -866,6 +1034,7 @@ public static class ApiOperations
         MembersRemove,
         ProfileGet,
         ProfileUpdate,
+        ProfileReferralsGet,
         ProfileTrustGet,
         ProfilePortfolioList,
         ProfilePortfolioReplace,
@@ -874,6 +1043,8 @@ public static class ApiOperations
         SocialAccountsRemove,
         SocialAccountsVerificationStart,
         SocialAccountsVerificationCheck,
+        SocialAccountsMessageCodeSend,
+        SocialAccountsMessageCodeConfirm,
         SocialAccountsConnectStart,
         SavedAnswersList,
         SavedAnswersCreate,
@@ -909,6 +1080,7 @@ public static class ApiOperations
         CreatorPublicationsGet,
         CreatorPublicationsUpdate,
         CreatorPublicationsAdCodeSet,
+        CreatorCampaignsClipsFunnel,
         CreatorAnalyticsOverviewGet,
         CreatorAnalyticsTimeseriesGet,
         CreatorAnalyticsPerformanceGet,
